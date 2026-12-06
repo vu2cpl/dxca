@@ -129,8 +129,8 @@
 **Created:** 2026-08-26 · **Last updated:** 2026-12-06 · **Status:**
 **v2.24.8 — unworkable-mode spots (WSPR, FST4W, QRSS, PI4, OPERA, by mode
 field or comment) go to no logger feed and raise no alert. Released with the
-Windows zip 2026-12-06; on .109, Windows `.170` and vu2oy. adersh `.151` and
-vu2wj `.201` were unreachable (tunnels down), still on 2.24.7.** Before that:
+Windows zip 2026-12-06; the whole fleet is on it (see the 2026-12-06
+session).** Before that:
 **v2.24.7 — each alert on the MQTT status topic carries `source` and
 `spotter`. Released with the Windows zip 2026-11-27; all five hosts were
 already on it (see the 2026-11-27 session).** Before that:
@@ -831,10 +831,14 @@ spots, 476 from VU24DX (FT8/FT4/CW), and **no WSPR line**. Then, on
 Manoj's "roll out": vu2oy (`dxca.rollback-v2.24.7` +
 `data/dxca.db.pre-v2.24.8`, md5 checked, `pi-deploy.sh --no-seed`) and
 Windows `.170` (`win-deploy.sh`, `dxca.exe.bak` kept). **Released** as
-v2.24.8 with `dxca-2.24.8-windows-x64.zip`. **adersh `.151` and vu2wj `.201`
-timed out on `/api/status` (tunnels down), still on 2.24.7: deploy when
-Manoj brings them up** (same backups, `pi-deploy.sh --no-seed`). adersh is the
-one that matters most here: VU24DX is Adersh's station.
+v2.24.8 with `dxca-2.24.8-windows-x64.zip`. adersh `.151` and vu2wj `.201`
+timed out at first because **the WireGuard tunnels had not been restarted
+first, which Manoj requires before every fleet deploy** (stale DDNS endpoint;
+see the bounce note above). After Manoj restarted all three tunnels, both
+answered: backups `dxca.rollback-v2.24.7` + `data/dxca.db.pre-v2.24.8` (md5
+equal, no WAL), `pi-deploy.sh --no-seed`. `fleet-status.py`: **all five on
+2.24.8**, .109 7/8, `.170` 2/2, adersh 4/5, vu2wj 2/3, vu2oy 3/4, each the
+same node count as before its deploy.
 
 ## Session 2026-11-27 — alert source on the MQTT status topic (v2.24.7)
 
