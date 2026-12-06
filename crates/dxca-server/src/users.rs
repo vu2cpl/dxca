@@ -594,6 +594,10 @@ impl UserService {
         let resolver = self.resolver.read().unwrap().clone();
         let config: AlertConfig = (&self.db.clublog_config(user_id).ok()?.alerts).into();
         let call = spot.dx_callsign()?;
+        // Unworkable mode named anywhere on the spot (mode field or
+        // comment): classify as a beacon mode, so the entity still resolves
+        // for the spot list but no level or award can fire.
+        let mode = if spot.is_unworkable() { "WSPR" } else { spot.mode.as_str() };
         // The spot-side award facts (docs/AWARDS.md phases 2–4). Each is
         // gathered only when this user's config could rank it — the FCC
         // lookup and the directory check are cheap, but a fleet of users
@@ -649,7 +653,7 @@ impl UserService {
                 resolver: &resolver,
                 config: &config,
             }
-            .classify_spot(&call, spot.frequency_mhz(), &spot.mode, &refs),
+            .classify_spot(&call, spot.frequency_mhz(), mode, &refs),
         )
     }
 

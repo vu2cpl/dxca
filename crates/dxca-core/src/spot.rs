@@ -92,6 +92,15 @@ pub struct Spot {
 }
 
 impl Spot {
+    /// A spot in an unworkable (beacon-only) mode — WSPR, FST4W and the
+    /// rest of [`crate::modes::is_beacon_mode`] — judged on the mode field
+    /// and on the comment, so a WSPR spot whose mode was read as something
+    /// else is still caught. Never alerts, never reaches a logger feed.
+    pub fn is_unworkable(&self) -> bool {
+        crate::modes::is_beacon_mode(&self.mode)
+            || crate::modes::text_names_beacon_mode(&self.comment)
+    }
+
     pub fn frequency_hz(&self) -> u64 {
         self.dial_frequency_hz + u64::from(self.delta_frequency_hz)
     }
@@ -580,5 +589,25 @@ mod tests {
             ..spot("CQ P5DX PM95")
         };
         assert_eq!(s.hhmm(), "0531");
+    }
+
+    /// VK9WA via VU24DX, 2026-12-06: a WSPR spot reached RUMlog. Unworkable
+    /// by mode field or by comment alone; an FT8 spot is not.
+    #[test]
+    fn unworkable_by_mode_or_comment() {
+        let wspr = Spot {
+            mode: "WSPR".into(),
+            delta_frequency_hz: 0,
+            dial_frequency_hz: 10_140_100,
+            comment: "-27 dB 1414 WSPR QH43".into(),
+            ..spot("CQ VK9WA")
+        };
+        assert!(wspr.is_unworkable());
+        // Mode read as something else (band plan: FT4 hole), comment says WSPR.
+        let misread = Spot { mode: "FT4".into(), ..wspr.clone() };
+        assert!(misread.is_unworkable());
+        let fst4w = Spot { mode: "FST4W".into(), comment: String::new(), ..wspr };
+        assert!(fst4w.is_unworkable());
+        assert!(!spot("CQ K1JT FN20").is_unworkable());
     }
 }

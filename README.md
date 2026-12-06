@@ -25,6 +25,17 @@ project — joint work by Basil Thomas W6BT, Vinod VU3ESV, and Ram VU3RDD
 
 ## Status
 
+**v2.24.8** (2026-12-06): **unworkable-mode spots never reach your logger.**
+WSPR, FST4W, QRSS, PI4 and OPERA are one-way beacon modes, so the station
+cannot be worked. Since v2.24.2 they raised no DXCA alert, but they still went
+out on the telnet feed, UDP and MQTT. A logger that runs its own "needed"
+filter (RUMlog's DX Spots) then showed a WSPR spot of a needed entity as a
+catch: VK9WA on 30m from the VU24DX node's WSPR decodes. These spots now go to
+no logger feed and raise no alert. DXCA also checks the spot's comment, not
+only its mode field: a spot that says `WSPR` anywhere is caught even when its
+frequency sits in the FT4 watering hole. They still show in DXCA's own spot
+list as propagation data. Nothing to change in settings.
+
 **v2.24.7** (2026-11-27): **alerts on the MQTT status topic say where they
 came from.** Each entry in `recent_alerts` on `<base>/status/<CALL>` now
 carries `source` (the cluster node or receiver the spot came in on, such as

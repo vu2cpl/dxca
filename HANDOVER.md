@@ -2,9 +2,10 @@
 *For continuation in a new Claude session*
 
 <details>
-<summary><b>Contents</b> — 118 sections. Jump; do not read straight through. Looking for one fact? grep the heading text rather than opening the file.</summary>
+<summary><b>Contents</b> — 119 sections. Jump; do not read straight through. Looking for one fact? grep the heading text rather than opening the file.</summary>
 
 - [What this is](#what-this-is)
+- [Session 2026-12-06 — unworkable modes go to no logger feed (v2.24.8)](#session-2026-12-06--unworkable-modes-go-to-no-logger-feed-v2248)
 - [Session 2026-11-27 — alert source on the MQTT status topic (v2.24.7)](#session-2026-11-27--alert-source-on-the-mqtt-status-topic-v2247)
 - [Session 2026-11-20 (later) — `-@` spotters left a dash too](#session-2026-11-20-later----spotters-left-a-dash-too)
 - [Session 2026-11-20 — skimmer spotters go out without `-#`](#session-2026-11-20--skimmer-spotters-go-out-without--)
@@ -125,7 +126,10 @@
 
 </details>
 
-**Created:** 2026-08-26 · **Last updated:** 2026-11-27 · **Status:**
+**Created:** 2026-08-26 · **Last updated:** 2026-12-06 · **Status:**
+**v2.24.8 — unworkable-mode spots (WSPR, FST4W, QRSS, PI4, OPERA, by mode
+field or comment) go to no logger feed and raise no alert. On .109 only
+(2026-12-06), not released; rest of the fleet pending.** Before that:
 **v2.24.7 — each alert on the MQTT status topic carries `source` and
 `spotter`. Released with the Windows zip 2026-11-27; all five hosts were
 already on it (see the 2026-11-27 session).** Before that:
@@ -786,6 +790,44 @@ and the web GUI's design system from the same repo's
 2026-09-22**, having run on noderedpi4 (192.168.1.169) from the 2026-08-27
 cutover. noderedpi4's install is stopped and disabled, kept as the
 rollback. The 1.x macOS app is the retained fallback (maintenance mode).
+
+## Session 2026-12-06 — unworkable modes go to no logger feed (v2.24.8)
+
+**Why.** Manoj: *"more wspr spots. why? no wspr shots should be sent as
+alerts"*, then *"classification should also consider mode"* and *"blanket
+ban for unworkable modes please"*. RUMlog's DX Spots window showed
+`VK9WA 10140.1` from `DX de VU24DX` with the note `-27 dB 1414 WSPR QH43`.
+A new cluster node, **VU24DX** (Adersh's station), feeds its WSPR decodes as
+skimmer spots. DXCA parsed them correctly (mode `WSPR`, checked with the
+exact line), and the v2.24.2 rule kept them out of DXCA's own alerts. But
+`process_spot` still sent every spot to the telnet feed, UDP and MQTT, and
+RUMlog's own "needed" filter flagged the entity. 10140.1 is also inside the
+FT4 watering hole (10.140 ± 500 Hz), so a WSPR spot whose mode came from the
+band plan would have been read as FT4.
+
+**What.** `modes::is_beacon_mode` now covers `WSPR`, `WSPR-<n>`, `FST4W`,
+`QRSS`, `PI4`, `OPERA` (exact tokens: `WSPRNET` is not a mode).
+`modes::text_names_beacon_mode` looks for one as a whole token in free text.
+`Spot::is_unworkable` = mode field or comment. `process_spot` records an
+unworkable spot (spot list, spot events) and returns before the dedupe,
+telnet, UDP and MQTT. `Users::classify` classifies an unworkable spot as
+`WSPR`, so the entity still resolves but no level or award can fire. Tests:
+`wspr_and_fst4w_are_beacon_modes` (extended), `beacon_mode_named_in_comment`,
+`unworkable_by_mode_or_comment`.
+
+**Limit.** The verbatim UDP passthrough of a local WSJT-X/JTDX datagram is
+forwarded before parsing, as with the blacklist, so a local decoder running
+WSPR still reaches a logger by that path. WSJT-X sends WSPR decodes as a
+separate message type (10) that loggers mostly ignore.
+
+**Rejected.** Dropping these spots at ingest: the spot list keeps them as
+propagation data, as v2.24.2 decided.
+
+**Deployed** to .109 (`docker-deploy.sh`, smoke test 2.24.8, container
+restarted) on Manoj's OK. Verified live: 7 of 8 nodes Live (VU2OY: no route
+to host, its box is off), and a 4-minute telnet capture on :7575 carried 932
+spots, 476 from VU24DX (FT8/FT4/CW), and **no WSPR line**. **Not released;
+Windows `.170`, vu2oy, adersh `.151` and vu2wj `.201` still on 2.24.7.**
 
 ## Session 2026-11-27 — alert source on the MQTT status topic (v2.24.7)
 

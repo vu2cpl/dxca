@@ -381,6 +381,17 @@ fn process_spot(
         return;
     }
 
+    // Unworkable modes (WSPR, FST4W, …): the station cannot be worked, so
+    // the spot goes to no logger feed. RUMlog and the like run their own
+    // "needed" filter on whatever they receive, so a WSPR spot of a needed
+    // entity showed there as a catch (VK9WA via VU24DX, 2026-12-06) even
+    // though DXCA itself never alerted. Kept in the spot list as
+    // propagation data; the alert path refuses it on its own.
+    if spot.is_unworkable() {
+        record(state, spot, ring_capacity);
+        return;
+    }
+
     // Rebroadcast dedupe: first spot per CALL-BAND-MODE per window reaches
     // the telnet feed + filtered destinations.
     let passes = match spot.duplicate_key() {
