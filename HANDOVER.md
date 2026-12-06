@@ -128,8 +128,9 @@
 
 **Created:** 2026-08-26 · **Last updated:** 2026-12-06 · **Status:**
 **v2.24.8 — unworkable-mode spots (WSPR, FST4W, QRSS, PI4, OPERA, by mode
-field or comment) go to no logger feed and raise no alert. On .109 only
-(2026-12-06), not released; rest of the fleet pending.** Before that:
+field or comment) go to no logger feed and raise no alert. Released with the
+Windows zip 2026-12-06; on .109, Windows `.170` and vu2oy. adersh `.151` and
+vu2wj `.201` were unreachable (tunnels down), still on 2.24.7.** Before that:
 **v2.24.7 — each alert on the MQTT status topic carries `source` and
 `spotter`. Released with the Windows zip 2026-11-27; all five hosts were
 already on it (see the 2026-11-27 session).** Before that:
@@ -826,8 +827,14 @@ propagation data, as v2.24.2 decided.
 **Deployed** to .109 (`docker-deploy.sh`, smoke test 2.24.8, container
 restarted) on Manoj's OK. Verified live: 7 of 8 nodes Live (VU2OY: no route
 to host, its box is off), and a 4-minute telnet capture on :7575 carried 932
-spots, 476 from VU24DX (FT8/FT4/CW), and **no WSPR line**. **Not released;
-Windows `.170`, vu2oy, adersh `.151` and vu2wj `.201` still on 2.24.7.**
+spots, 476 from VU24DX (FT8/FT4/CW), and **no WSPR line**. Then, on
+Manoj's "roll out": vu2oy (`dxca.rollback-v2.24.7` +
+`data/dxca.db.pre-v2.24.8`, md5 checked, `pi-deploy.sh --no-seed`) and
+Windows `.170` (`win-deploy.sh`, `dxca.exe.bak` kept). **Released** as
+v2.24.8 with `dxca-2.24.8-windows-x64.zip`. **adersh `.151` and vu2wj `.201`
+timed out on `/api/status` (tunnels down), still on 2.24.7: deploy when
+Manoj brings them up** (same backups, `pi-deploy.sh --no-seed`). adersh is the
+one that matters most here: VU24DX is Adersh's station.
 
 ## Session 2026-11-27 — alert source on the MQTT status topic (v2.24.7)
 
