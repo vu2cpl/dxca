@@ -397,6 +397,23 @@ pub struct NotifyUserConfig {
     /// Apply the phase-rotation band mask to Telegram alerts too.
     pub notify_respect_band_mask: bool,
 
+    /// Hold a **New DXCC** ping until the call has been heard twice within
+    /// a minute, by two different spotters or in two different decode
+    /// slots.
+    ///
+    /// The rarest level is also where a false decode costs the most: a weak
+    /// FT8 decode that is wrong still yields a valid-looking callsign, and
+    /// one that lands in an unworked entity sends the operator running for
+    /// nothing (`YV0C` on Aves Island, -26 dB, 2026-12-08). A real station
+    /// calling CQ is decoded again in its next slot, so the price is about
+    /// fifteen seconds. Only New DXCC is held: a false band or mode ping
+    /// costs a glance, and those levels keep firing on the first spot.
+    ///
+    /// Default ON, including for a stored row that predates the key, at
+    /// Manoj's request — the upgrade is meant to stop these pings.
+    #[serde(default = "default_true")]
+    pub notify_new_dxcc_needs_repeat: bool,
+
     /// Telegram me when **no spots at all** have reached DXCA for this many
     /// minutes. `0` is off, and is the default — a new account stays silent
     /// until its operator asks for this.
@@ -584,6 +601,7 @@ impl Default for NotifyUserConfig {
             notify_manual_only: false,
             notify_spotter_kind: SPOTTER_ALL.into(),
             notify_respect_band_mask: false,
+            notify_new_dxcc_needs_repeat: true,
             // Off. Health alerts are the kind that become wallpaper if they
             // arrive uninvited, and an operator who has not asked for one
             // has no threshold in mind either.
@@ -1907,6 +1925,21 @@ mod tests {
         assert!(!cfg.notify_manual_only, "must default off");
         assert!(cfg.telegram_enabled, "the rest of the row still loads");
         assert_eq!(cfg.cooldown_minutes, 15);
+    }
+
+    /// The repeat gate is ON for a stored row that predates it — unlike
+    /// every other narrowing, which reads as off. Turning it on is the
+    /// point of the upgrade; if this test ever goes red, a false New DXCC
+    /// from a single weak decode is back to pinging on upgraded installs.
+    #[test]
+    fn new_dxcc_repeat_gate_defaults_on_for_a_stored_row_that_predates_it() {
+        let old_row = r#"{"telegram_enabled":true,"telegram_bot_token":"t",
+            "telegram_chat_id":"c","cooldown_minutes":15,
+            "notify_new_dxcc":true,"notify_bands":[],"notify_modes":[]}"#;
+        let cfg: NotifyUserConfig = serde_json::from_str(old_row).expect("old row parses");
+        assert!(cfg.notify_new_dxcc_needs_repeat, "must default on");
+        assert!(NotifyUserConfig::default().notify_new_dxcc_needs_repeat);
+        assert!(cfg.telegram_enabled, "the rest of the row still loads");
     }
 
     /// Every existing install's `notify_json` predates the TCI fields, so

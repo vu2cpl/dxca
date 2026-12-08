@@ -5,6 +5,7 @@
 <summary><b>Contents</b> — 119 sections. Jump; do not read straight through. Looking for one fact? grep the heading text rather than opening the file.</summary>
 
 - [What this is](#what-this-is)
+- [Session 2026-12-08 — a New DXCC waits for a second spot](#session-2026-12-08--a-new-dxcc-waits-for-a-second-spot)
 - [Session 2026-12-06 — unworkable modes go to no logger feed (v2.24.8)](#session-2026-12-06--unworkable-modes-go-to-no-logger-feed-v2248)
 - [Session 2026-11-27 — alert source on the MQTT status topic (v2.24.7)](#session-2026-11-27--alert-source-on-the-mqtt-status-topic-v2247)
 - [Session 2026-11-20 (later) — `-@` spotters left a dash too](#session-2026-11-20-later----spotters-left-a-dash-too)
@@ -791,6 +792,37 @@ and the web GUI's design system from the same repo's
 2026-09-22**, having run on noderedpi4 (192.168.1.169) from the 2026-08-27
 cutover. noderedpi4's install is stopped and disabled, kept as the
 rollback. The 1.x macOS app is the retained fallback (maintenance mode).
+
+## Session 2026-12-08 — a New DXCC waits for a second spot
+
+**Why.** Telegram at 0306Z: `🔴 NEW DXCC: YV0C`, Aves Island, 21.076 FT8
+-26 dB, `Spotter: VU2OY-9 Node: VU2OY`. It was a single, wrong, weak decode.
+Manoj asked for "top 25 wanted" alerts to need 2 decodes in 1 minute. DXCA
+has no Most Wanted list, so he chose **New DXCC only**, **every source**,
+and **a setting that defaults on**.
+
+**What.** `NotifyUserConfig::notify_new_dxcc_needs_repeat`
+(`serde(default = "default_true")`, so existing accounts get it on upgrade
+too). `fan_out` checks it right after `wants_level` and before every other
+narrowing, because a sighting is evidence the station is real whoever made
+it. `Sightings::corroborated` keys on (user, call), keeps 60 s of arrivals
+on wall-clock time, and counts an earlier sighting only if it came from
+another spotter (spotter, or `source_name` for a local decode), or from the
+same one with spot times at least 5 s apart. That gap lets consecutive FT4
+slots (7.5 s) count, but not a hand-typed spot relayed by two nodes a second
+apart. The Alerts page has a checkbox under *Only ping when*. It is not
+counted in the rail badge, since a default-on narrowing would badge every
+account.
+
+**Rejected.** A Club Log Most Wanted rank, which means another download and
+another failure mode, while "never worked" already marks the alerts that
+matter. Digital modes only: Manoj chose every source, knowing a lone human
+spot nobody repeats within the minute will not ping.
+
+**Tests.** Seven `users::tests` on `Sightings`;
+`new_dxcc_repeat_gate_defaults_on_for_a_stored_row_that_predates_it`;
+`two_users_same_stream_different_highlights_and_pings` now sends one spot
+and checks nothing pings, then the next slot, which does.
 
 ## Session 2026-12-06 — unworkable modes go to no logger feed (v2.24.8)
 

@@ -1298,6 +1298,30 @@ Totals live on **Stats › My ClubLog** — an Awards card showing only what
 you chase: IOTA and WAS counts with the missing-states chase list, and
 grids per VUCC band.
 
+### New DXCC waits for a second spot (on by default)
+
+A wrong FT8 decode, usually a weak one, can still look like a real
+callsign. When it lands in an entity you have never worked, it pings
+**New DXCC** and sends you chasing a station that is not there (`YV0C`,
+Aves Island, -26 dB, from one decode on 2026-12-08).
+
+So a **New DXCC** alert now waits until the call has been heard **twice
+within a minute**. The second spot has to be independent: **another
+spotter**, or **the same spotter in a later decode slot** (at least 5 s
+later, so consecutive FT4 slots count). One spot relayed by two cluster nodes
+is one spot, and so is a decoder reporting the same slot twice. A real
+station calling CQ is decoded again in its next slot, so the cost is about
+15 seconds.
+
+It applies to every source: local decodes, skimmers and human cluster spots.
+A one-off human spot of a New DXCC that nobody else reports within the minute
+will not ping, though it still shows on the Spots screen. Every other level
+(New Band, New Mode, the `?` levels and the awards) still pings on the first
+spot. A false one of those costs only a glance.
+
+Turn it off under *Alerts › Only ping when › A New DXCC is heard twice in a
+minute*. It covers Telegram, FlexRadio and TCI alike.
+
 ### Stats
 
 A **Stats** tab answers what the feed is actually made of: the total spots

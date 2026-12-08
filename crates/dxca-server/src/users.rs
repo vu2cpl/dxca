@@ -32,6 +32,8 @@ pub struct UserService {
     matrices: RwLock<HashMap<i64, Arc<LogMatrix>>>,
     /// (user_id, DX call) → last-notified unix.
     cooldowns: Mutex<HashMap<(i64, String), i64>>,
+    /// Recent New DXCC sightings, for the repeat gate.
+    sightings: Mutex<Sightings>,
     telegram: Telegram,
     endpoints: Endpoints,
     cty_path: PathBuf,
@@ -142,6 +144,7 @@ impl UserService {
             resolver: RwLock::new(Arc::new(resolver)),
             matrices: RwLock::new(matrices),
             cooldowns: Mutex::new(HashMap::new()),
+            sightings: Mutex::new(Sightings::default()),
             telegram,
             endpoints,
             cty_path,
@@ -597,7 +600,11 @@ impl UserService {
         // Unworkable mode named anywhere on the spot (mode field or
         // comment): classify as a beacon mode, so the entity still resolves
         // for the spot list but no level or award can fire.
-        let mode = if spot.is_unworkable() { "WSPR" } else { spot.mode.as_str() };
+        let mode = if spot.is_unworkable() {
+            "WSPR"
+        } else {
+            spot.mode.as_str()
+        };
         // The spot-side award facts (docs/AWARDS.md phases 2–4). Each is
         // gathered only when this user's config could rank it — the FCC
         // lookup and the directory check are cheap, but a fleet of users
@@ -703,6 +710,22 @@ impl UserService {
                 continue;
             };
             if !notify.wants_level(c.level) {
+                continue;
+            }
+            // The repeat gate, ahead of every narrowing below on purpose:
+            // a sighting counts as evidence that the station is real
+            // whoever made it, so a skimmer's spot held by "Human only"
+            // still corroborates the hand-typed one that follows it.
+            if c.level == AlertLevel::NewDxcc
+                && notify.notify_new_dxcc_needs_repeat
+                && !self.sightings.lock().unwrap().corroborated(
+                    user_id,
+                    &call,
+                    spot.spotter.as_deref().unwrap_or(&spot.source_name),
+                    spot.time_unix,
+                    now_unix(),
+                )
+            {
                 continue;
             }
             // The confirmation-path gate (docs/AWARDS.md, phase 1). Sits
@@ -1091,6 +1114,61 @@ impl UserService {
         }
         map.insert(key, now);
         true
+    }
+}
+
+/// How long a New DXCC sighting waits for a second one.
+const REPEAT_WINDOW_SECS: i64 = 60;
+
+/// Two sightings from the same station need spot times at least this far
+/// apart to count as two. Under FT4's 7.5 s slot, so consecutive FT4 decodes
+/// corroborate; well over the second or two between one hand-typed spot
+/// arriving via two cluster nodes, which must not.
+const REPEAT_MIN_GAP_SECS: i64 = 5;
+
+/// Recent sightings of calls that classified as New DXCC, keyed by
+/// (user, call), for the repeat gate.
+///
+/// What counts as a second sighting is the whole design. Not any second
+/// spot: a spot relayed by two cluster nodes arrives twice, and a decoder
+/// can report the same slot twice — both are one observation, and a wrong
+/// decode repeated is still wrong. So it takes a different spotter, or the
+/// same spotter in a different decode slot.
+#[derive(Default)]
+struct Sightings {
+    /// (user, CALL) → every sighting still inside the window.
+    seen: HashMap<(i64, String), Vec<Sighting>>,
+}
+
+/// Who heard it (spotter, or the decoder's source name), the spot time,
+/// and the wall-clock arrival.
+type Sighting = (String, i64, i64);
+
+impl Sightings {
+    /// Record this sighting and say whether an independent one arrived in
+    /// the last [`REPEAT_WINDOW_SECS`]. The window runs on arrival time,
+    /// not spot time: a cluster spot's time is when the node got it, and a
+    /// decode's is its slot, so the two clocks cannot be compared.
+    fn corroborated(
+        &mut self,
+        user_id: i64,
+        call: &str,
+        heard_by: &str,
+        spot_time: i64,
+        now: i64,
+    ) -> bool {
+        if self.seen.len() > 2000 {
+            self.seen
+                .retain(|_, v| v.iter().any(|s| now - s.2 < REPEAT_WINDOW_SECS));
+        }
+        let heard_by = heard_by.to_uppercase();
+        let list = self.seen.entry((user_id, call.to_uppercase())).or_default();
+        list.retain(|s| now - s.2 < REPEAT_WINDOW_SECS);
+        let independent = list
+            .iter()
+            .any(|(by, t, _)| *by != heard_by || (spot_time - t).abs() >= REPEAT_MIN_GAP_SECS);
+        list.push((heard_by, spot_time, now));
+        independent
     }
 }
 
@@ -1565,5 +1643,66 @@ mod tests {
         assert_eq!(hits.load(Ordering::SeqCst), 2, "the new password is tried");
 
         let _ = std::fs::remove_dir_all(dir);
+    }
+    /// A single weak decode of an unworked entity must not ping: the
+    /// YV0C "Aves Island" FT8 decode at -26 dB on 2026-12-08 was one.
+    #[test]
+    fn a_lone_new_dxcc_sighting_is_held() {
+        let mut s = Sightings::default();
+        assert!(!s.corroborated(1, "YV0C", "VU2OY-9", 1000, 1000));
+    }
+
+    /// The same station decoded in its next FT8 slot is the case the gate
+    /// exists to let through, about fifteen seconds late.
+    #[test]
+    fn a_second_slot_from_the_same_spotter_corroborates() {
+        let mut s = Sightings::default();
+        assert!(!s.corroborated(1, "YV0C", "MSHV", 1000, 1000));
+        assert!(s.corroborated(1, "YV0C", "MSHV", 1015, 1016));
+    }
+
+    /// FT4 slots are 7.5 s apart, under any gap wide enough to catch a
+    /// double relay of one spot — so consecutive FT4 decodes must count.
+    #[test]
+    fn consecutive_ft4_slots_corroborate() {
+        let mut s = Sightings::default();
+        assert!(!s.corroborated(1, "YV0C", "MSHV", 1000, 1000));
+        assert!(s.corroborated(1, "YV0C", "MSHV", 1007, 1008));
+    }
+
+    /// One hand-typed spot relayed by two cluster nodes arrives twice with
+    /// receive times a second apart. That is one observation, not two.
+    #[test]
+    fn one_spot_relayed_twice_does_not_corroborate() {
+        let mut s = Sightings::default();
+        assert!(!s.corroborated(1, "YV0C", "W3LPL", 1000, 1000));
+        assert!(!s.corroborated(1, "YV0C", "w3lpl", 1001, 1001));
+    }
+
+    /// A different spotter is independent evidence even in the same second.
+    #[test]
+    fn a_different_spotter_corroborates() {
+        let mut s = Sightings::default();
+        assert!(!s.corroborated(1, "YV0C", "VU2OY-9", 1000, 1000));
+        assert!(s.corroborated(1, "YV0C", "W3LPL", 1000, 1001));
+    }
+
+    /// The window is a minute: a second decode after that starts afresh.
+    #[test]
+    fn a_sighting_older_than_the_window_does_not_count() {
+        let mut s = Sightings::default();
+        assert!(!s.corroborated(1, "YV0C", "MSHV", 1000, 1000));
+        assert!(!s.corroborated(1, "YV0C", "MSHV", 1070, 1070));
+        assert!(s.corroborated(1, "YV0C", "MSHV", 1085, 1085));
+    }
+
+    /// Sightings are per account and per call: another user's spot, or
+    /// another call, proves nothing about this one.
+    #[test]
+    fn sightings_do_not_cross_users_or_calls() {
+        let mut s = Sightings::default();
+        assert!(!s.corroborated(1, "YV0C", "MSHV", 1000, 1000));
+        assert!(!s.corroborated(2, "YV0C", "W3LPL", 1015, 1015));
+        assert!(!s.corroborated(1, "YV0D", "W3LPL", 1015, 1015));
     }
 }

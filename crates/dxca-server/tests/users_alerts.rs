@@ -405,6 +405,21 @@ async fn two_users_same_stream_different_highlights_and_pings() {
     let (_, _, body_anon) = http("GET", format!("{base}/api/spots?limit=1"), None, None).await;
     assert!(body_anon["spots"][0].get("alert").is_none());
 
+    // The repeat gate (on by default): one decode of a New DXCC pings
+    // nobody — a lone weak decode is how a false ATNO arrives.
+    tokio::time::sleep(std::time::Duration::from_millis(800)).await;
+    assert!(
+        pings.lock().unwrap().is_empty(),
+        "a single New DXCC sighting must be held"
+    );
+    // The same station in its next FT8 slot corroborates it.
+    let mut next_slot = test_spot();
+    next_slot.time_unix += 15;
+    input_tx
+        .send(PipelineInput::Cluster(next_slot))
+        .await
+        .unwrap();
+
     // Telegram: only B (new DXCC) gets pinged, on B's own bot token.
     let p = pings.clone();
     wait_until("B's telegram ping", 10, || !p.lock().unwrap().is_empty()).await;
@@ -420,8 +435,10 @@ async fn two_users_same_stream_different_highlights_and_pings() {
     }
 
     // Cooldown: the same call again within the window pings nobody twice.
+    let mut third_slot = test_spot();
+    third_slot.time_unix += 30;
     input_tx
-        .send(PipelineInput::Cluster(test_spot()))
+        .send(PipelineInput::Cluster(third_slot))
         .await
         .unwrap();
     tokio::time::sleep(std::time::Duration::from_millis(800)).await;
