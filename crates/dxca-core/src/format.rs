@@ -276,7 +276,11 @@ mod tests {
                 ..relayed("")
             };
             let line = format(&web);
-            assert_eq!(line.split_whitespace().nth(2), Some("K4TEA:"), "{raw}: {line}");
+            assert_eq!(
+                line.split_whitespace().nth(2),
+                Some("K4TEA:"),
+                "{raw}: {line}"
+            );
         }
 
         let blank = Spot {

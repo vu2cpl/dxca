@@ -134,7 +134,10 @@ mod tests {
         assert!(text_names_beacon_mode("wspr-15 -20 dB"));
         assert!(text_names_beacon_mode("FST4W -24 dB"));
         assert!(!text_names_beacon_mode("FT8 -10 dB"));
-        assert!(!text_names_beacon_mode("QSL via WSPRNET"), "WSPR prefix on a word");
+        assert!(
+            !text_names_beacon_mode("QSL via WSPRNET"),
+            "WSPR prefix on a word"
+        );
         assert!(!text_names_beacon_mode("CQ FST4 JO22"));
         assert!(!text_names_beacon_mode(""));
     }

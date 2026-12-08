@@ -604,9 +604,16 @@ mod tests {
         };
         assert!(wspr.is_unworkable());
         // Mode read as something else (band plan: FT4 hole), comment says WSPR.
-        let misread = Spot { mode: "FT4".into(), ..wspr.clone() };
+        let misread = Spot {
+            mode: "FT4".into(),
+            ..wspr.clone()
+        };
         assert!(misread.is_unworkable());
-        let fst4w = Spot { mode: "FST4W".into(), comment: String::new(), ..wspr };
+        let fst4w = Spot {
+            mode: "FST4W".into(),
+            comment: String::new(),
+            ..wspr
+        };
         assert!(fst4w.is_unworkable());
         assert!(!spot("CQ K1JT FN20").is_unworkable());
     }
