@@ -25,6 +25,17 @@ project — joint work by Basil Thomas W6BT, Vinod VU3ESV, and Ram VU3RDD
 
 ## Status
 
+**v2.25.0** (2026-12-08): **a New DXCC alert waits for a second spot.** A
+single wrong FT8 decode (`YV0C`, Aves Island, -26 dB) pinged New DXCC for a
+station that was not there. A New DXCC alert now waits until the call is heard
+**twice within a minute**, from another spotter or from the same one in a
+later decode slot (at least 5 s later). One spot relayed by two nodes counts
+once. A real station is decoded again in its next slot, so the delay is about
+15 seconds. Every other level still pings on the first spot. The setting is
+on by default, existing accounts included; turn it off under *Alerts › Only
+ping when › A New DXCC is heard twice in a minute*. See
+[New DXCC waits for a second spot](#new-dxcc-waits-for-a-second-spot-on-by-default).
+
 **v2.24.8** (2026-12-06): **unworkable-mode spots never reach your logger.**
 WSPR, FST4W, QRSS, PI4 and OPERA are one-way beacon modes, so the station
 cannot be worked. Since v2.24.2 they raised no DXCA alert, but they still went

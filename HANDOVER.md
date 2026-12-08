@@ -2,10 +2,10 @@
 *For continuation in a new Claude session*
 
 <details>
-<summary><b>Contents</b> — 119 sections. Jump; do not read straight through. Looking for one fact? grep the heading text rather than opening the file.</summary>
+<summary><b>Contents</b> — 120 sections. Jump; do not read straight through. Looking for one fact? grep the heading text rather than opening the file.</summary>
 
 - [What this is](#what-this-is)
-- [Session 2026-12-08 — a New DXCC waits for a second spot](#session-2026-12-08--a-new-dxcc-waits-for-a-second-spot)
+- [Session 2026-12-08 — a New DXCC waits for a second spot (v2.25.0)](#session-2026-12-08--a-new-dxcc-waits-for-a-second-spot-v2250)
 - [Session 2026-12-06 — unworkable modes go to no logger feed (v2.24.8)](#session-2026-12-06--unworkable-modes-go-to-no-logger-feed-v2248)
 - [Session 2026-11-27 — alert source on the MQTT status topic (v2.24.7)](#session-2026-11-27--alert-source-on-the-mqtt-status-topic-v2247)
 - [Session 2026-11-20 (later) — `-@` spotters left a dash too](#session-2026-11-20-later----spotters-left-a-dash-too)
@@ -127,7 +127,10 @@
 
 </details>
 
-**Created:** 2026-08-26 · **Last updated:** 2026-12-06 · **Status:**
+**Created:** 2026-08-26 · **Last updated:** 2026-12-08 · **Status:**
+**v2.25.0 — a New DXCC alert waits until the call is heard twice within a
+minute (setting on by default). Released with the Windows zip 2026-12-08;
+not yet deployed to any host (see the 2026-12-08 session).** Before that:
 **v2.24.8 — unworkable-mode spots (WSPR, FST4W, QRSS, PI4, OPERA, by mode
 field or comment) go to no logger feed and raise no alert. Released with the
 Windows zip 2026-12-06; the whole fleet is on it (see the 2026-12-06
@@ -793,7 +796,7 @@ and the web GUI's design system from the same repo's
 cutover. noderedpi4's install is stopped and disabled, kept as the
 rollback. The 1.x macOS app is the retained fallback (maintenance mode).
 
-## Session 2026-12-08 — a New DXCC waits for a second spot
+## Session 2026-12-08 — a New DXCC waits for a second spot (v2.25.0)
 
 **Why.** Telegram at 0306Z: `🔴 NEW DXCC: YV0C`, Aves Island, 21.076 FT8
 -26 dB, `Spotter: VU2OY-9 Node: VU2OY`. It was a single, wrong, weak decode.
@@ -823,6 +826,14 @@ spot nobody repeats within the minute will not ping.
 `new_dxcc_repeat_gate_defaults_on_for_a_stored_row_that_predates_it`;
 `two_users_same_stream_different_highlights_and_pings` now sends one spot
 and checks nothing pings, then the next slot, which does.
+
+**Released** as v2.25.0 (minor: a new user setting), with
+`dxca-2.25.0-windows-x64.zip`. `just gate` passed after a separate
+`cargo fmt` commit: test code from v2.24.6–v2.24.8 had been committed
+unformatted, so the gate was red at its first step until then. **Not deployed
+anywhere yet.** For the fleet: restart all WireGuard tunnels first, then .109
+(`docker-deploy.sh`), then the Pis with `pi-deploy.sh --no-seed` and backups,
+then Windows `.170` (`win-deploy.sh`), as in the 2026-12-06 session.
 
 ## Session 2026-12-06 — unworkable modes go to no logger feed (v2.24.8)
 
