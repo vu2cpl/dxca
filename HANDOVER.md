@@ -130,7 +130,7 @@
 **Created:** 2026-08-26 · **Last updated:** 2026-12-08 · **Status:**
 **v2.25.0 — a New DXCC alert waits until the call is heard twice within a
 minute (setting on by default). Released with the Windows zip 2026-12-08;
-not yet deployed to any host (see the 2026-12-08 session).** Before that:
+the whole fleet is on it (see the 2026-12-08 session).** Before that:
 **v2.24.8 — unworkable-mode spots (WSPR, FST4W, QRSS, PI4, OPERA, by mode
 field or comment) go to no logger feed and raise no alert. Released with the
 Windows zip 2026-12-06; the whole fleet is on it (see the 2026-12-06
@@ -830,10 +830,22 @@ and checks nothing pings, then the next slot, which does.
 **Released** as v2.25.0 (minor: a new user setting), with
 `dxca-2.25.0-windows-x64.zip`. `just gate` passed after a separate
 `cargo fmt` commit: test code from v2.24.6–v2.24.8 had been committed
-unformatted, so the gate was red at its first step until then. **Not deployed
-anywhere yet.** For the fleet: restart all WireGuard tunnels first, then .109
-(`docker-deploy.sh`), then the Pis with `pi-deploy.sh --no-seed` and backups,
-then Windows `.170` (`win-deploy.sh`), as in the 2026-12-06 session.
+unformatted, so the gate was red at its first step until then. **Deployed to the whole fleet** the same day on Manoj's "roll out", from
+the v2.25.0 tag checked out detached. Manoj restarted all three WireGuard
+tunnels first; `fleet-status.py` then showed all five on 2.24.8.
+
+| Box | Before → after | Nodes Live | Backup / rollback |
+|---|---|---|---|
+| .109 container | 2.24.8 → **2.25.0** | 8/8 → 8/8 | `dxca.db.pre-v2.25.0` md5 `6b21daae…` equal; image `dxca:2.24.8` kept |
+| vu2oy `192.168.220.51` | 2.24.8 → **2.25.0** | 4/4 → 4/4 | `dxca.db.pre-v2.25.0` md5 `7a16405e…` equal, no WAL; `dxca.rollback-v2.24.8` |
+| adersh `.151` | 2.24.8 → **2.25.0** | 5/5 → 5/5 | `dxca.db.pre-v2.25.0` md5 `e17b52fd…` equal, no WAL; `dxca.rollback-v2.24.8` |
+| vu2wj `.201` | 2.24.8 → **2.25.0** | 3/3 → 3/3 | `dxca.db.pre-v2.25.0` md5 `14935219…` equal, no WAL; `dxca.rollback-v2.24.8` |
+| Windows `.170` | 2.24.8 → **2.25.0** | 2/2 → 2/2 | `C:\DXCA\dxca.exe.bak` |
+
+Every config md5 unchanged, `NRestarts=0` on the Pis, container restart
+count 0, no error, warning or panic in the logs. .109's one telnet client
+(RUMlog) dropped at the restart and was back within minutes. Done by
+16:30 IST.
 
 ## Session 2026-12-06 — unworkable modes go to no logger feed (v2.24.8)
 
