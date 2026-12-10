@@ -131,8 +131,8 @@
 **Created:** 2026-08-26 · **Last updated:** 2026-12-11 · **Status:**
 **v2.26.0 — every alert level, not only New DXCC, waits until the call is
 heard twice within a minute (same setting, on by default). Released with the
-Windows zip 2026-12-11; on .109, vu2oy and Windows .170; adersh and vu2wj
-still on 2.25.0, tunnels down (see the 2026-12-11 session).** Before that:
+Windows zip 2026-12-11; on every host except adersh, whose ssh key is
+refused (see the 2026-12-11 session).** Before that:
 **v2.25.0 — a New DXCC alert waits until the call is heard twice within a
 minute (setting on by default). Released with the Windows zip 2026-12-08;
 the whole fleet is on it (see the 2026-12-08 session).** Before that:
@@ -839,14 +839,18 @@ v2.26.0 tag:
 | .109 container | 2.25.0 → **2.26.0** | 8/8 → 8/8 | `dxca.db.pre-v2.26.0` md5 `f2eb6680…` equal; image `dxca:2.25.0` kept |
 | vu2oy `192.168.220.51` | 2.25.0 → **2.26.0** | 4/4 → 4/4 | `dxca.db.pre-v2.26.0` md5 `8f15601d…` equal, no WAL; `dxca.rollback-v2.25.0` |
 | Windows `.170` | 2.25.0 → **2.26.0** | 2/2 → 2/2 | `C:\DXCA\dxca.exe.bak` |
-| adersh `.151` | **still 2.25.0** | — | not reached: tunnel down |
-| vu2wj `.201` | **still 2.25.0** | — | not reached: tunnel down |
+| adersh `.151` | **still 2.25.0** | 5/5 | not deployed: ssh key refused |
+| vu2wj `.201` | 2.25.0 → **2.26.0** (after Manoj restarted the tunnels) | 3/3 → 3/3 | `dxca.db.pre-v2.26.0` md5 `d20daba2…` equal, no WAL; `dxca.rollback-v2.25.0`; config md5 `094c2a23…` unchanged |
 
 Config md5 unchanged on vu2oy, `NRestarts=0`, container restart count 0, no
-error, warning or panic in the logs. **Open:** adersh and vu2wj timed out on
-`/api/status`; they need the WireGuard tunnels restarted, then the same drill
-(`dxca.rollback-v2.25.0` + `data/dxca.db.pre-v2.26.0`, `pi-deploy.sh
---no-seed`).
+error, warning or panic in the logs. **Open: adersh.** After the tunnel
+restart it answers on `/api/status` (2.25.0, 5/5 Live), but ssh now refuses
+the Mac's `id_ed25519` key (`Permission denied (publickey,password)`). The
+host key still matches `known_hosts`, so it is the same box: the key has
+gone from `~adersh/.ssh/authorized_keys`, or that directory's permissions
+changed. Needs `ssh-copy-id adersh@192.168.1.151` with adersh's password,
+then the same drill (`dxca.rollback-v2.25.0` + `data/dxca.db.pre-v2.26.0`,
+`pi-deploy.sh --no-seed`).
 
 ## Session 2026-12-08 — a New DXCC waits for a second spot (v2.25.0)
 
