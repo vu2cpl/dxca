@@ -5,7 +5,7 @@
 <summary><b>Contents</b> — 121 sections. Jump; do not read straight through. Looking for one fact? grep the heading text rather than opening the file.</summary>
 
 - [What this is](#what-this-is)
-- [Session 2026-12-11 — every alert waits for a second spot](#session-2026-12-11--every-alert-waits-for-a-second-spot)
+- [Session 2026-12-11 — every alert waits for a second spot (v2.26.0)](#session-2026-12-11--every-alert-waits-for-a-second-spot-v2260)
 - [Session 2026-12-08 — a New DXCC waits for a second spot (v2.25.0)](#session-2026-12-08--a-new-dxcc-waits-for-a-second-spot-v2250)
 - [Session 2026-12-06 — unworkable modes go to no logger feed (v2.24.8)](#session-2026-12-06--unworkable-modes-go-to-no-logger-feed-v2248)
 - [Session 2026-11-27 — alert source on the MQTT status topic (v2.24.7)](#session-2026-11-27--alert-source-on-the-mqtt-status-topic-v2247)
@@ -128,7 +128,10 @@
 
 </details>
 
-**Created:** 2026-08-26 · **Last updated:** 2026-12-08 · **Status:**
+**Created:** 2026-08-26 · **Last updated:** 2026-12-11 · **Status:**
+**v2.26.0 — every alert level, not only New DXCC, waits until the call is
+heard twice within a minute (same setting, on by default). Released with the
+Windows zip 2026-12-11; deploy recorded in the 2026-12-11 session.** Before that:
 **v2.25.0 — a New DXCC alert waits until the call is heard twice within a
 minute (setting on by default). Released with the Windows zip 2026-12-08;
 the whole fleet is on it (see the 2026-12-08 session).** Before that:
@@ -797,7 +800,7 @@ and the web GUI's design system from the same repo's
 cutover. noderedpi4's install is stopped and disabled, kept as the
 rollback. The 1.x macOS app is the retained fallback (maintenance mode).
 
-## Session 2026-12-11 — every alert waits for a second spot
+## Session 2026-12-11 — every alert waits for a second spot (v2.26.0)
 
 **Why.** Manoj: "all alerts dxcc / band / mode should go out only if 2
 decodes in 1 minute", and "2 spots can be from different sources or same
@@ -824,7 +827,8 @@ Test `quiet_calls_are_swept_after_the_window`.
 **UI.** Alerts › Only ping when: the checkbox reads *The call is heard twice
 in a minute*; its tooltip and the HelpTip say every level is held.
 
-**Not released or deployed.**
+**Released** as v2.26.0 (minor: an existing setting now covers every
+level), with `dxca-2.26.0-windows-x64.zip`.
 
 ## Session 2026-12-08 — a New DXCC waits for a second spot (v2.25.0)
 

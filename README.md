@@ -25,12 +25,13 @@ project — joint work by Basil Thomas W6BT, Vinod VU3ESV, and Ram VU3RDD
 
 ## Status
 
-**Next release** (unreleased): **every alert waits for a second spot**, not
-only New DXCC. New Band, New Mode and the other levels now also wait until
-the call is heard twice within a minute, from another spotter or from the
-same one in a later decode slot. Same setting, renamed on the Alerts page to
-*The call is heard twice in a minute*, still on by default. See
-[Every alert waits for a second spot](#every-alert-waits-for-a-second-spot-on-by-default).
+**v2.26.0** (2026-12-11): **every alert waits for a second spot**, not
+only New DXCC. New Band, New Mode, New Slot, the `?` levels and the awards
+now also wait until the call is heard twice within a minute, from another
+spotter or from the same one in a later decode slot (at least 5 s later).
+One spot relayed by two nodes still counts once. Same setting, renamed on the
+Alerts page to *The call is heard twice in a minute*, still on by default.
+See [Every alert waits for a second spot](#every-alert-waits-for-a-second-spot-on-by-default).
 
 **v2.25.0** (2026-12-08): **a New DXCC alert waits for a second spot.** A
 single wrong FT8 decode (`YV0C`, Aves Island, -26 dB) pinged New DXCC for a
