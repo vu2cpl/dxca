@@ -25,6 +25,13 @@ project — joint work by Basil Thomas W6BT, Vinod VU3ESV, and Ram VU3RDD
 
 ## Status
 
+**Next release** (unreleased): **every alert waits for a second spot**, not
+only New DXCC. New Band, New Mode and the other levels now also wait until
+the call is heard twice within a minute, from another spotter or from the
+same one in a later decode slot. Same setting, renamed on the Alerts page to
+*The call is heard twice in a minute*, still on by default. See
+[Every alert waits for a second spot](#every-alert-waits-for-a-second-spot-on-by-default).
+
 **v2.25.0** (2026-12-08): **a New DXCC alert waits for a second spot.** A
 single wrong FT8 decode (`YV0C`, Aves Island, -26 dB) pinged New DXCC for a
 station that was not there. A New DXCC alert now waits until the call is heard
@@ -34,7 +41,7 @@ once. A real station is decoded again in its next slot, so the delay is about
 15 seconds. Every other level still pings on the first spot. The setting is
 on by default, existing accounts included; turn it off under *Alerts › Only
 ping when › A New DXCC is heard twice in a minute*. See
-[New DXCC waits for a second spot](#new-dxcc-waits-for-a-second-spot-on-by-default).
+[New DXCC waits for a second spot](#every-alert-waits-for-a-second-spot-on-by-default).
 
 **v2.24.8** (2026-12-06): **unworkable-mode spots never reach your logger.**
 WSPR, FST4W, QRSS, PI4 and OPERA are one-way beacon modes, so the station
@@ -1309,28 +1316,28 @@ Totals live on **Stats › My ClubLog** — an Awards card showing only what
 you chase: IOTA and WAS counts with the missing-states chase list, and
 grids per VUCC band.
 
-### New DXCC waits for a second spot (on by default)
+### Every alert waits for a second spot (on by default)
 
 A wrong FT8 decode, usually a weak one, can still look like a real
-callsign. When it lands in an entity you have never worked, it pings
-**New DXCC** and sends you chasing a station that is not there (`YV0C`,
-Aves Island, -26 dB, from one decode on 2026-12-08).
+callsign. When it lands in an entity, band or mode you have never worked, it
+pings and sends you chasing a station that is not there (`YV0C`, Aves
+Island, -26 dB, from one decode on 2026-12-08).
 
-So a **New DXCC** alert now waits until the call has been heard **twice
-within a minute**. The second spot has to be independent: **another
-spotter**, or **the same spotter in a later decode slot** (at least 5 s
-later, so consecutive FT4 slots count). One spot relayed by two cluster nodes
-is one spot, and so is a decoder reporting the same slot twice. A real
-station calling CQ is decoded again in its next slot, so the cost is about
-15 seconds.
+So **every alert** (New DXCC, New Band, New Mode, New Slot, the `?` levels
+and the awards) now waits until the call has been heard **twice within a
+minute**. The two spots can come from **different sources or the same
+one**: **another spotter**, or **the same spotter in a later decode slot**
+(at least 5 s later, so consecutive FT4 slots count). One spot relayed by two
+cluster nodes is one spot, and so is a decoder reporting the same slot twice.
+A real station calling CQ is decoded again in its next slot, so the cost is
+about 15 seconds.
 
 It applies to every source: local decodes, skimmers and human cluster spots.
-A one-off human spot of a New DXCC that nobody else reports within the minute
-will not ping, though it still shows on the Spots screen. Every other level
-(New Band, New Mode, the `?` levels and the awards) still pings on the first
-spot. A false one of those costs only a glance.
+A one-off human spot that nobody else reports within the minute will not
+ping, though it still shows on the Spots screen. Until v2.25.0 only New DXCC
+was held.
 
-Turn it off under *Alerts › Only ping when › A New DXCC is heard twice in a
+Turn it off under *Alerts › Only ping when › The call is heard twice in a
 minute*. It covers Telegram, FlexRadio and TCI alike.
 
 ### Stats

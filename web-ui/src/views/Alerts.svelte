@@ -401,12 +401,12 @@
             spot you could not have worked.
           </span>
           <span class="para">
-            <b>Heard twice in a minute</b> holds a <b>New DXCC</b> ping until
-            a second spot confirms it: another spotter, or the same one in a
-            later decode slot. A wrong weak FT8 decode can still look like a
-            real callsign, and on the rarest level that sends you chasing a
-            station that is not there. A real one is decoded again about 15
-            seconds later. On by default. The other levels are not held.
+            <b>Heard twice in a minute</b> holds <b>every</b> alert (New
+            DXCC, band, mode and the rest) until a second spot confirms it:
+            another spotter, or the same one in a later decode slot. A wrong
+            weak FT8 decode can still look like a real callsign, and sends
+            you chasing a station that is not there. A real one is decoded
+            again about 15 seconds later. On by default.
           </span>
         </HelpTip>
       </span>
@@ -427,10 +427,10 @@
            would put a badge on every untouched account. -->
       <label
         class="flabel"
-        title="Hold a New DXCC ping until the call is heard a second time within a minute, by another spotter or in a later decode slot. Stops pings from a single wrong weak decode. Other levels are not held."
+        title="Hold every alert (New DXCC, band, mode and the rest) until the call is heard a second time within a minute, by another spotter or by the same one in a later decode slot. Stops pings from a single wrong weak decode."
       >
-        <input type="checkbox" bind:checked={cfg.notify_new_dxcc_needs_repeat} />A New DXCC
-        is heard twice in a minute
+        <input type="checkbox" bind:checked={cfg.notify_new_dxcc_needs_repeat} />The call is
+        heard twice in a minute
       </label>
     </div>
 

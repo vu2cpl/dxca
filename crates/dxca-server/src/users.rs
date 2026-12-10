@@ -32,7 +32,7 @@ pub struct UserService {
     matrices: RwLock<HashMap<i64, Arc<LogMatrix>>>,
     /// (user_id, DX call) → last-notified unix.
     cooldowns: Mutex<HashMap<(i64, String), i64>>,
-    /// Recent New DXCC sightings, for the repeat gate.
+    /// Recent sightings of alerting calls, for the repeat gate.
     sightings: Mutex<Sightings>,
     telegram: Telegram,
     endpoints: Endpoints,
@@ -716,8 +716,13 @@ impl UserService {
             // a sighting counts as evidence that the station is real
             // whoever made it, so a skimmer's spot held by "Human only"
             // still corroborates the hand-typed one that follows it.
-            if c.level == AlertLevel::NewDxcc
-                && notify.notify_new_dxcc_needs_repeat
+            //
+            // Every level, not just New DXCC (v2.25.0 held only that one):
+            // a wrong weak decode lands on a new band or mode as easily as
+            // on a new entity, and Manoj found those pings no cheaper to
+            // chase. The field keeps its v2.25.0 name so stored rows, and a
+            // rollback, read it unchanged.
+            if notify.notify_new_dxcc_needs_repeat
                 && !self.sightings.lock().unwrap().corroborated(
                     user_id,
                     &call,
@@ -1117,7 +1122,7 @@ impl UserService {
     }
 }
 
-/// How long a New DXCC sighting waits for a second one.
+/// How long an alert's sighting waits for a second one.
 const REPEAT_WINDOW_SECS: i64 = 60;
 
 /// Two sightings from the same station need spot times at least this far
@@ -1126,8 +1131,8 @@ const REPEAT_WINDOW_SECS: i64 = 60;
 /// arriving via two cluster nodes, which must not.
 const REPEAT_MIN_GAP_SECS: i64 = 5;
 
-/// Recent sightings of calls that classified as New DXCC, keyed by
-/// (user, call), for the repeat gate.
+/// Recent sightings of calls that classified at a level the account
+/// alerts on, keyed by (user, call), for the repeat gate.
 ///
 /// What counts as a second sighting is the whole design. Not any second
 /// spot: a spot relayed by two cluster nodes arrives twice, and a decoder
@@ -1138,6 +1143,8 @@ const REPEAT_MIN_GAP_SECS: i64 = 5;
 struct Sightings {
     /// (user, CALL) → every sighting still inside the window.
     seen: HashMap<(i64, String), Vec<Sighting>>,
+    /// Arrival time of the last sweep of calls gone quiet.
+    last_sweep: i64,
 }
 
 /// Who heard it (spotter, or the decoder's source name), the spot time,
@@ -1157,9 +1164,14 @@ impl Sightings {
         spot_time: i64,
         now: i64,
     ) -> bool {
-        if self.seen.len() > 2000 {
+        // Sweep stale calls once a window. Every alerting level records a
+        // sighting now, so on a busy cluster the map outgrows any size cap
+        // within the minute, and a cap-triggered sweep would then run on
+        // every spot. Once a window bounds it to two windows of calls.
+        if now - self.last_sweep >= REPEAT_WINDOW_SECS {
             self.seen
                 .retain(|_, v| v.iter().any(|s| now - s.2 < REPEAT_WINDOW_SECS));
+            self.last_sweep = now;
         }
         let heard_by = heard_by.to_uppercase();
         let list = self.seen.entry((user_id, call.to_uppercase())).or_default();
@@ -1694,6 +1706,18 @@ mod tests {
         assert!(!s.corroborated(1, "YV0C", "MSHV", 1000, 1000));
         assert!(!s.corroborated(1, "YV0C", "MSHV", 1070, 1070));
         assert!(s.corroborated(1, "YV0C", "MSHV", 1085, 1085));
+    }
+
+    /// Calls gone quiet are swept once a window, not left to pile up: every
+    /// alerting level records sightings now, and a busy cluster would
+    /// otherwise grow the map by every call it ever spotted.
+    #[test]
+    fn quiet_calls_are_swept_after_the_window() {
+        let mut s = Sightings::default();
+        assert!(!s.corroborated(1, "YV0C", "MSHV", 1000, 1000));
+        assert!(!s.corroborated(1, "3B8M", "MSHV", 1000, 1000));
+        assert!(!s.corroborated(1, "VK9X", "MSHV", 1061, 1061));
+        assert_eq!(s.seen.len(), 1, "only the call heard this window stays");
     }
 
     /// Sightings are per account and per call: another user's spot, or

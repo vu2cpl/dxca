@@ -2,9 +2,10 @@
 *For continuation in a new Claude session*
 
 <details>
-<summary><b>Contents</b> — 120 sections. Jump; do not read straight through. Looking for one fact? grep the heading text rather than opening the file.</summary>
+<summary><b>Contents</b> — 121 sections. Jump; do not read straight through. Looking for one fact? grep the heading text rather than opening the file.</summary>
 
 - [What this is](#what-this-is)
+- [Session 2026-12-11 — every alert waits for a second spot](#session-2026-12-11--every-alert-waits-for-a-second-spot)
 - [Session 2026-12-08 — a New DXCC waits for a second spot (v2.25.0)](#session-2026-12-08--a-new-dxcc-waits-for-a-second-spot-v2250)
 - [Session 2026-12-06 — unworkable modes go to no logger feed (v2.24.8)](#session-2026-12-06--unworkable-modes-go-to-no-logger-feed-v2248)
 - [Session 2026-11-27 — alert source on the MQTT status topic (v2.24.7)](#session-2026-11-27--alert-source-on-the-mqtt-status-topic-v2247)
@@ -795,6 +796,35 @@ and the web GUI's design system from the same repo's
 2026-09-22**, having run on noderedpi4 (192.168.1.169) from the 2026-08-27
 cutover. noderedpi4's install is stopped and disabled, kept as the
 rollback. The 1.x macOS app is the retained fallback (maintenance mode).
+
+## Session 2026-12-11 — every alert waits for a second spot
+
+**Why.** Manoj: "all alerts dxcc / band / mode should go out only if 2
+decodes in 1 minute", and "2 spots can be from different sources or same
+source". v2.25.0 held New DXCC only.
+
+**What.** `fan_out` drops the `c.level == NewDxcc` test, so the repeat gate
+holds every level `wants_level` lets through. What counts as a second
+sighting is unchanged: another spotter, or the same one with spot times at
+least 5 s apart. The field keeps the name `notify_new_dxcc_needs_repeat`.
+
+**Rejected.** Renaming the field with `#[serde(alias)]`: an Alerts page
+cached from the old release loads the row with the new key and writes back
+its own old key too, and serde rejects a row carrying both spellings as a
+duplicate field — every alert for that account would stop. Keying sightings
+by band as well: Manoj said either source counts, and a call heard on two
+bands in a minute is real.
+
+**Sweep.** `Sightings` swept stale calls only once the map passed 2000
+entries. With every alerting level recording, a busy cluster passes that
+within the minute and the sweep would run on every spot. It now runs once
+per 60 s window (`last_sweep`), which bounds the map to two windows of calls.
+Test `quiet_calls_are_swept_after_the_window`.
+
+**UI.** Alerts › Only ping when: the checkbox reads *The call is heard twice
+in a minute*; its tooltip and the HelpTip say every level is held.
+
+**Not released or deployed.**
 
 ## Session 2026-12-08 — a New DXCC waits for a second spot (v2.25.0)
 

@@ -397,17 +397,20 @@ pub struct NotifyUserConfig {
     /// Apply the phase-rotation band mask to Telegram alerts too.
     pub notify_respect_band_mask: bool,
 
-    /// Hold a **New DXCC** ping until the call has been heard twice within
-    /// a minute, by two different spotters or in two different decode
+    /// Hold **every** alert (New DXCC, band, mode, slot, the `?` levels and
+    /// the awards) until the call has been heard twice within a minute, by
+    /// two different spotters or by the same one in two different decode
     /// slots.
     ///
-    /// The rarest level is also where a false decode costs the most: a weak
-    /// FT8 decode that is wrong still yields a valid-looking callsign, and
-    /// one that lands in an unworked entity sends the operator running for
-    /// nothing (`YV0C` on Aves Island, -26 dB, 2026-12-08). A real station
-    /// calling CQ is decoded again in its next slot, so the price is about
-    /// fifteen seconds. Only New DXCC is held: a false band or mode ping
-    /// costs a glance, and those levels keep firing on the first spot.
+    /// A weak FT8 decode that is wrong still yields a valid-looking
+    /// callsign, and one that lands in an unworked entity, band or mode
+    /// sends the operator running for nothing (`YV0C` on Aves Island,
+    /// -26 dB, 2026-12-08). A real station calling CQ is decoded again in
+    /// its next slot, so the price is about fifteen seconds. v2.25.0 held
+    /// New DXCC only; Manoj asked on 2026-12-11 for band and mode too. The
+    /// name still says New DXCC so stored rows and a rollback read it
+    /// unchanged — renaming it with a serde alias would make a row carrying
+    /// both spellings fail to parse.
     ///
     /// Default ON, including for a stored row that predates the key, at
     /// Manoj's request — the upgrade is meant to stop these pings.
