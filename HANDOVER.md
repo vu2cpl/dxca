@@ -885,6 +885,16 @@ three minutes running on 30 m FT4 while every cycle around read −10 to −17 d
 so it is the measurement, not signal strength. Added to #129 as a comment.
 vu2wj and Windows .170 run no Meridian.
 
+**Two false decodes from VU2OY-9 (checked the same day).** RUMlog showed
+`3XN1VVP` (Guinea, 7050.1, labelled Phone) and `6W9TEF` (Senegal, 10137.4
+FT8). Both are Meridian false decodes 15 s apart at 17:22 UTC:
+`CQ 3XN1VVP QK50` (FT4, −12 dB) and `U44TQL 6W9TEF R MH45` (FT8, −17 dB).
+Each call appears once in six days and never on VU2CPL-88. `3XN1VVP` is
+`unpack28`'s Guinea workaround rendering a random `QN1VVP` as 3X, and QK50 is
+Queensland. Both went to RBN and PSK Reporter. Filed as w6bt/meridian#130.
+dxca can't tell these from real spots; the "Phone" is RUMlog's own label,
+apparently from the frequency.
+
 **The 1.x Swift app's cty.xml was 16 weeks stale (checked the same day).**
 Its cache was Club Log's 2026-08-23 file, with 31,355 exceptions against
 31,859 live. It only refreshed when someone pressed the Refresh button:
