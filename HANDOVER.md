@@ -880,7 +880,7 @@ through Meridian's spot API (`:7364/api/v1/spots`, 1,000 rows per mode and
 band): VU2CPL-88 on .109 (0.1.26) shows it too, 4 of 17,789 stored FT8/FT4
 spots against VU2OY-9's 13 of 14,005. The calls that hit it read −18 to −34 dB
 on the cycles around it, so it strikes weak-to-middling signals, not strong
-ones. adersh and Windows .170 run no Meridian; vu2wj was unreachable.
+ones. adersh, vu2wj and Windows .170 run no Meridian.
 
 **The 1.x Swift app's cty.xml was 16 weeks stale (checked the same day).**
 Its cache was Club Log's 2026-08-23 file, with 31,355 exceptions against
