@@ -842,6 +842,21 @@ count 0, no error, warning or panic in the logs. **The whole fleet is on
 2.26.1.** No KG4 2×1 spot has come through since, so the live check is still
 to come; the test covers the logic.
 
+**Was stale cty.xml to blame? No (checked the same day).** Manoj asked
+whether the Club Log exceptions were pulled and current. Production's
+`/opt/dxca/data/cty.xml` was dated 2026-12-08 08:52 IST (31,850
+exceptions). The file refreshes every week (`cty_refresh_days = 7`), so
+that copy was still in its window. A fresh download from `cty.php`
+(Club Log date 2026-12-14T20:30Z) had 31,859 exceptions, and **its `KG4`
+`<call>` entries were identical to production's**. The live file has:
+one bare `KG4` prefix rule → 105 (start 1970, no end); no `KG4R`
+anywhere; `KG4W` → USA only until 2020-12-31; `KG4JO` invalid. The
+2×3 `KG4NEX` → 105 exception ended 1971, so it does not fight
+`is_us_kg4`. So Club Log's own data puts every 2×1 with no exception in
+Guantanamo. Only our rule can correct that, and a fresher cty.xml would
+not have helped. Don't look for a refresh fault the next time a KG4 call
+goes wrong: check the rule first.
+
 ## Session 2026-12-11 — every alert waits for a second spot (v2.26.0)
 
 **Why.** Manoj: "all alerts dxcc / band / mode should go out only if 2
