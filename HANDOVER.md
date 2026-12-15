@@ -3706,8 +3706,8 @@ so this was not fixed here.
 2×3 and 2×1 (v2.26.1's rule): `DXCCResolver.isUSKG4`, in
 [DXClusterAggregator-macOS#5](https://github.com/vu2cpl/DXClusterAggregator-macOS/pull/5).
 Merged (squash `1b6784b`) and **released as v1.8.11** the same day on
-Manoj's *"merge and release"*, notarized and verified. Not installed in
-/Applications (still 1.8.10).
+Manoj's *"merge and release"*, notarized and verified, and installed in
+/Applications on his *"yes, install it"*.
 
 ### DONE in v2.22.0: the destination source picker, all four tabs, on all five hosts (2026-09-21)
 
