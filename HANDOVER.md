@@ -875,7 +875,12 @@ EK73` at −20 dB, then a run of US QSOs), but four of its decodes carried
 exactly −90.0 dB: the clamp floor of `ftxdm_snr()` in Meridian's
 `ftx_demod.c` (`ratio` clamped to 1e-9). About 0.2% of that station's decodes
 hit it daily, and some reach RBN. Filed as w6bt/meridian#129. dxca passes the
-value through unchanged; nothing to fix on this side.
+value through unchanged; nothing to fix on this side. The other skimmers, checked
+through Meridian's spot API (`:7364/api/v1/spots`, 1,000 rows per mode and
+band): VU2CPL-88 on .109 (0.1.26) shows it too, 4 of 17,789 stored FT8/FT4
+spots against VU2OY-9's 13 of 14,005. The calls that hit it read −18 to −34 dB
+on the cycles around it, so it strikes weak-to-middling signals, not strong
+ones. adersh and Windows .170 run no Meridian; vu2wj was unreachable.
 
 **The 1.x Swift app's cty.xml was 16 weeks stale (checked the same day).**
 Its cache was Club Log's 2026-08-23 file, with 31,355 exceptions against
