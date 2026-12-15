@@ -880,6 +880,16 @@ exceptions first, then `isUSKG4`, and drops expired rules at load (so
 file is ≥ 7 days old, on a 6-hourly tick. Verifying it replaced the Mac's
 cached file with Club Log's 2026-12-14 one.
 
+**The LoTW users list, checked the same day.** Every dxca box had a list
+under a week old (`lotw_refresh_days = 7` everywhere): .109 08-12, vu2wj
+09-12, adersh and vu2oy 11-12, Windows 12-12. On .109 the `meta` row shows
+the weekly job tried and succeeded on 08-12. The Swift app's list had the
+cty.xml gap (only its button refreshed it): 2026-08-24, 234,467 users
+against 239,091 live. Fixed the same way in
+[v1.8.13](https://github.com/vu2cpl/DXClusterAggregator-macOS/releases/tag/v1.8.13)
+(weekly, skipped while the marker is off; a 0-user download no longer
+replaces the cache). Not installed: this Mac runs 1.8.12.
+
 ## Session 2026-12-11 — every alert waits for a second spot (v2.26.0)
 
 **Why.** Manoj: "all alerts dxcc / band / mode should go out only if 2
