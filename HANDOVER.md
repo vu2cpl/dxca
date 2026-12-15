@@ -893,7 +893,12 @@ Each call appears once in six days and never on VU2CPL-88. `3XN1VVP` is
 `unpack28`'s Guinea workaround rendering a random `QN1VVP` as 3X, and QK50 is
 Queensland. Both went to RBN and PSK Reporter. Filed as w6bt/meridian#130.
 dxca can't tell these from real spots; the "Phone" is RUMlog's own label,
-apparently from the frequency.
+apparently from the frequency. Then all three Meridians were scanned
+through the spot API for one-off calls with no DXCC prefix or a grid over
+3,000 km from the call's entity (checked by hand afterwards): VU2CPL-88 had
+43 false decodes since 30-09, VU24DX-1 11 since 17-11, VU2OY-9 3 since 10-12.
+Nearly all are FT4 `CQ <call> <grid>` on 160/80/60 m, the shape of the FT4
+a-priori CQ path. Posted on #130.
 
 **The 1.x Swift app's cty.xml was 16 weeks stale (checked the same day).**
 Its cache was Club Log's 2026-08-23 file, with 31,355 exceptions against
