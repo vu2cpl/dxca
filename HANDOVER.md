@@ -131,8 +131,8 @@
 
 **Created:** 2026-08-26 · **Last updated:** 2026-12-15 · **Status:**
 **v2.26.1 — a `KG4` call with a one-letter suffix (`KG4R`) is the USA, not
-Guantanamo Bay. Released with the Windows zip 2026-12-15; deploy recorded in
-the 2026-12-15 session.** Before that:
+Guantanamo Bay. Released with the Windows zip 2026-12-15; the whole fleet is on
+it (see the 2026-12-15 session).** Before that:
 **v2.26.0 — every alert level, not only New DXCC, waits until the call is
 heard twice within a minute (same setting, on by default). Released with the
 Windows zip 2026-12-11; the whole fleet is on it (see the 2026-12-11
@@ -824,6 +824,23 @@ stays 105. New test `a_kg4_call_with_a_one_letter_suffix_is_the_usa`
 **Released** as v2.26.1 (patch) on Manoj's "release it and deploy to the
 fleet", with `dxca-2.26.1-windows-x64.zip`. The 1.x Swift app open item
 below has the same gap, now for 2×1 as well.
+
+**Deployed** to the whole fleet the same morning (06:55–07:05 IST), from
+`main` at the v2.26.1 tag. adersh and vu2wj timed out at first; Manoj
+restarted all three WireGuard tunnels and both then answered.
+
+| Box | Before → after | Nodes Live | Backup / rollback |
+|---|---|---|---|
+| .109 container | 2.26.0 → **2.26.1** | 8/8 → 8/8 | `dxca.db.pre-v2.26.1` md5 `692d84ea…` equal; image `dxca:2.26.0` kept |
+| vu2oy `192.168.220.51` | 2.26.0 → **2.26.1** | 4/4 → 4/4 | `dxca.db.pre-v2.26.1` md5 `3edf0772…` equal, no WAL; `dxca.rollback-v2.26.0` |
+| Windows `.170` | 2.26.0 → **2.26.1** | 2/2 → 2/2 | `C:\DXCA\dxca.exe.bak` |
+| adersh `.151` | 2.26.0 → **2.26.1** | 5/5 → 5/5 | `dxca.db.pre-v2.26.1` md5 `1fce76b0…` equal, no WAL; `dxca.rollback-v2.26.0` |
+| vu2wj `.201` | 2.26.0 → **2.26.1** | 3/3 → 3/3 | `dxca.db.pre-v2.26.1` md5 `4eb7f67f…` equal, no WAL; `dxca.rollback-v2.26.0` |
+
+Every config md5 unchanged, `NRestarts=0` on the Pis, container restart
+count 0, no error, warning or panic in the logs. **The whole fleet is on
+2.26.1.** No KG4 2×1 spot has come through since, so the live check is still
+to come; the test covers the logic.
 
 ## Session 2026-12-11 — every alert waits for a second spot (v2.26.0)
 
