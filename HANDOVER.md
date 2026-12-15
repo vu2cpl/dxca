@@ -878,9 +878,12 @@ hit it daily, and some reach RBN. Filed as w6bt/meridian#129. dxca passes the
 value through unchanged; nothing to fix on this side. The other skimmers, checked
 through Meridian's spot API (`:7364/api/v1/spots`, 1,000 rows per mode and
 band): VU2CPL-88 on .109 (0.1.26) shows it too, 4 of 17,789 stored FT8/FT4
-spots against VU2OY-9's 13 of 14,005. The calls that hit it read −18 to −34 dB
-on the cycles around it, so it strikes weak-to-middling signals, not strong
-ones. adersh, vu2wj and Windows .170 run no Meridian.
+spots against VU2OY-9's 13 of 14,005, and VU24DX-1 on adersh's UberSDR box
+(192.168.1.129, reached through the Adersh tunnel) 3 of 18,000. The calls that
+hit it read normal SNRs on the cycles around it; on VU24DX-1 OK2MI read −90
+three minutes running on 30 m FT4 while every cycle around read −10 to −17 dB,
+so it is the measurement, not signal strength. Added to #129 as a comment.
+vu2wj and Windows .170 run no Meridian.
 
 **The 1.x Swift app's cty.xml was 16 weeks stale (checked the same day).**
 Its cache was Club Log's 2026-08-23 file, with 31,355 exceptions against
