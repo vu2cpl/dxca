@@ -868,6 +868,15 @@ dxcc file either. So Meridian only decodes and spots the call. The
 entity name on a dxca alert always comes from dxca's resolver, never from
 the source that spotted it.
 
+**A "90 dB" YN9H spot from VU2OY-9 (checked the same day).** The spot was
+Meridian's, not dxca's: VU2OY-9 is the Meridian skimmer on the vu2oy Pi, read
+by dxca as a cluster node on `127.0.0.1:7551`. YN9H was real (40 m FT8, `CQ YN9H
+EK73` at −20 dB, then a run of US QSOs), but four of its decodes carried
+exactly −90.0 dB: the clamp floor of `ftxdm_snr()` in Meridian's
+`ftx_demod.c` (`ratio` clamped to 1e-9). About 0.2% of that station's decodes
+hit it daily, and some reach RBN. Filed as w6bt/meridian#129. dxca passes the
+value through unchanged; nothing to fix on this side.
+
 **The 1.x Swift app's cty.xml was 16 weeks stale (checked the same day).**
 Its cache was Club Log's 2026-08-23 file, with 31,355 exceptions against
 31,859 live. It only refreshed when someone pressed the Refresh button:
