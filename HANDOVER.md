@@ -857,6 +857,17 @@ Guantanamo. Only our rule can correct that, and a fresher cty.xml would
 not have helped. Don't look for a refresh fault the next time a KG4 call
 goes wrong: check the rule first.
 
+**Meridian has no country file (checked the same day).** Manoj asked
+whether Meridian's cty file should be checked too. It has none.
+`~/projects/meridian` (at `3c083ad`) has no cty.xml, cty.dat, BigCTY or
+Club Log code, and nothing that maps a callsign to a country. Its "dxcc"
+hits are the DX-cluster telnet server and the PSKReporter uploader, which
+pass the call along unchanged. A `find` over the running `meridian`
+container on .109 (image `meridian:local`) and its mounts found no cty or
+dxcc file either. So Meridian only decodes and spots the call. The
+entity name on a dxca alert always comes from dxca's resolver, never from
+the source that spotted it.
+
 ## Session 2026-12-11 — every alert waits for a second spot (v2.26.0)
 
 **Why.** Manoj: "all alerts dxcc / band / mode should go out only if 2
