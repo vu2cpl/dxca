@@ -868,6 +868,18 @@ dxcc file either. So Meridian only decodes and spots the call. The
 entity name on a dxca alert always comes from dxca's resolver, never from
 the source that spotted it.
 
+**The 1.x Swift app's cty.xml was 16 weeks stale (checked the same day).**
+Its cache was Club Log's 2026-08-23 file, with 31,355 exceptions against
+31,859 live. It only refreshed when someone pressed the Refresh button:
+`ClubLogConfig.autoRefreshOnStart` and `refreshIntervalHours` were never
+wired up. Its KG4 entries matched the live file. Its resolver checks
+exceptions first, then `isUSKG4`, and drops expired rules at load (so
+`KG4NEX` 1971 does not apply). So KG4 was right there too. Fixed in
+[DXClusterAggregator-macOS#6](https://github.com/vu2cpl/DXClusterAggregator-macOS/pull/6)
+(open, unreleased): it fetches cty.xml alone at launch and whenever the
+file is ≥ 7 days old, on a 6-hourly tick. Verifying it replaced the Mac's
+cached file with Club Log's 2026-12-14 one.
+
 ## Session 2026-12-11 — every alert waits for a second spot (v2.26.0)
 
 **Why.** Manoj: "all alerts dxcc / band / mode should go out only if 2
