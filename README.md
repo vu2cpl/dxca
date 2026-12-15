@@ -25,6 +25,13 @@ project — joint work by Basil Thomas W6BT, Vinod VU3ESV, and Ram VU3RDD
 
 ## Status
 
+**v2.26.1** (2026-12-15): **a `KG4` call with a one-letter suffix is the
+USA, not Guantanamo Bay.** `KG4R`, a US Extra-class call, raised a *New
+Band: Guantanamo Bay* alert. v2.22.1 already sent `KG4` + three letters to
+the USA; `KG4` + one letter now goes there too. Only `KG4` + two letters is
+Guantanamo, and ClubLog's own exceptions still win. Nothing to do on
+upgrade. See [KG4: Guantanamo Bay or the USA](#kg4-guantanamo-bay-or-the-usa).
+
 **v2.26.0** (2026-12-11): **every alert waits for a second spot**, not
 only New DXCC. New Band, New Mode, New Slot, the `?` levels and the awards
 now also wait until the call is heard twice within a minute, from another
@@ -1485,7 +1492,7 @@ downloaded it applies neither, and totals fall back to the older behaviour.
 
 ### KG4: Guantanamo Bay or the USA
 
-*Since v2.22.1; one-letter suffixes on `main`, not yet released.* Only
+*Since v2.22.1; one-letter suffixes since v2.26.1.* Only
 **`KG4` with a two-letter suffix** is Guantanamo Bay (`KG4AB`). The FCC
 hands out `KG4` with a **three-letter** suffix to ordinary stateside
 amateurs in call area 4 (`KG4OJT` is in Virginia), and `KG4` with a
