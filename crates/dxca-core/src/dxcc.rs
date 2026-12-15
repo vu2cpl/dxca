@@ -97,7 +97,7 @@ impl DxccResolver {
     /// That order is the whole feature — `W6` and `W1` are one entity and
     /// two zones, and only the prefix rule knows which.
     ///
-    /// A US `KG4` 2×3 call ([`is_us_kg4`]) skips the prefix step: the
+    /// A US `KG4` 2×1 or 2×3 call ([`is_us_kg4`]) skips the prefix step: the
     /// longest prefix it matches is Guantanamo's `KG4`, zone 8. It falls
     /// through to the zone of whatever `resolve` returns instead — the USA's
     /// own zone, or the entity of an exception that names the call.
@@ -131,7 +131,7 @@ impl DxccResolver {
     /// call is a ClubLog non-DX operation (exact rule with adif 0).
     ///
     /// Exact-call exceptions first, then the one rule cty.xml does not carry
-    /// as data — a `KG4` 2×3 call is the USA, see [`is_us_kg4`] — then the
+    /// as data — a `KG4` 2×1 or 2×3 call is the USA, see [`is_us_kg4`] — then the
     /// longest matching prefix.
     pub fn resolve(&self, callsign: &str) -> Option<i32> {
         let clean = normalize_call(&callsign.to_uppercase());
@@ -251,11 +251,15 @@ impl DxccResolver {
 /// ADIF id of the United States.
 const USA: i32 = 291;
 
-/// True for `KG4` plus a **three-letter** suffix — an ordinary US station
-/// in call area 4, not Guantanamo Bay.
+/// True for `KG4` plus a **one- or three-letter** suffix — an ordinary US
+/// station in call area 4, not Guantanamo Bay.
 ///
 /// Only `KG4` with a two-letter suffix (`KG4AB`) is Guantanamo; the FCC
-/// issues the 2×3 form (`KG4OJT`) sequentially to stateside amateurs. cty.xml
+/// issues the 2×3 form (`KG4OJT`) sequentially to stateside amateurs, and
+/// the 2×1 form (`KG4R`) to Extra-class vanity applicants. cty.xml lists a
+/// handful of 2×1s as USA exceptions (`KG4W`, which lapsed in 2020), not
+/// all of them: leaving the 2×1s to the data sent KG4R to Guantanamo on
+/// 2026-12-15. cty.xml
 /// carries a bare `KG4` prefix rule for adif 105, so a plain prefix walk
 /// sends every one of them to Guantanamo — a false *New One* alert. ClubLog
 /// applies the suffix-length rule in its own code rather than in the data:
@@ -268,7 +272,7 @@ const USA: i32 = 291;
 /// `KG4` and does not. `KG44WW`, a special-event call, has a digit in its
 /// suffix and does not either.
 fn is_us_kg4(clean: &str) -> bool {
-    clean.len() == 6
+    matches!(clean.len(), 4 | 6)
         && clean.starts_with("KG4")
         && clean.bytes().skip(3).all(|b| b.is_ascii_uppercase())
 }
@@ -666,6 +670,18 @@ mod tests {
         assert_eq!(r.resolve("KG4OJT"), Some(291));
         assert_eq!(r.resolve("kg4ojt"), Some(291), "case-insensitive");
         assert_eq!(r.entity_name("KG4OJT"), Some("UNITED STATES OF AMERICA"));
+    }
+
+    /// KG4R, spotted by VU2OY-9 on 40 m FT8, 2026-12-15 — alerted *New
+    /// Band: Guantanamo Bay*. A 2×1 call with no cty.xml exception.
+    #[test]
+    fn a_kg4_call_with_a_one_letter_suffix_is_the_usa() {
+        let r = kg4_resolver();
+        assert_eq!(r.resolve("KG4R"), Some(291));
+        assert_eq!(r.resolve("KG4R/P"), Some(291));
+        assert_eq!(r.zone("KG4R"), Some(5), "the USA's own zone, not 8");
+        // A digit is not a suffix letter: KG44 is no 2×1 call.
+        assert_eq!(r.resolve("KG44"), Some(105));
     }
 
     #[test]

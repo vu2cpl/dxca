@@ -2,9 +2,10 @@
 *For continuation in a new Claude session*
 
 <details>
-<summary><b>Contents</b> — 121 sections. Jump; do not read straight through. Looking for one fact? grep the heading text rather than opening the file.</summary>
+<summary><b>Contents</b> — 122 sections. Jump; do not read straight through. Looking for one fact? grep the heading text rather than opening the file.</summary>
 
 - [What this is](#what-this-is)
+- [Session 2026-12-15 — KG4 2×1 calls are the USA too](#session-2026-12-15--kg4-21-calls-are-the-usa-too)
 - [Session 2026-12-11 — every alert waits for a second spot (v2.26.0)](#session-2026-12-11--every-alert-waits-for-a-second-spot-v2260)
 - [Session 2026-12-08 — a New DXCC waits for a second spot (v2.25.0)](#session-2026-12-08--a-new-dxcc-waits-for-a-second-spot-v2250)
 - [Session 2026-12-06 — unworkable modes go to no logger feed (v2.24.8)](#session-2026-12-06--unworkable-modes-go-to-no-logger-feed-v2248)
@@ -800,6 +801,26 @@ and the web GUI's design system from the same repo's
 2026-09-22**, having run on noderedpi4 (192.168.1.169) from the 2026-08-27
 cutover. noderedpi4's install is stopped and disabled, kept as the
 rollback. The 1.x macOS app is the retained fallback (maintenance mode).
+
+## Session 2026-12-15 — KG4 2×1 calls are the USA too
+
+**Why.** A Telegram alert *New Band: KG4R — GUANTANAMO BAY 40M FT8*
+(VU2OY-9, 0121Z). KG4R is a US Extra-class 2×1 call. The 2026-09-22 fix
+(`is_us_kg4`) covered only `KG4` + three letters and left the 2×1s "to the
+data", because cty.xml lists a few as USA exceptions. That list is not
+complete: `KG4W`'s exception ended 2020-12-31, `KG4V/1` is the only other,
+and KG4R has none. So the bare `KG4` prefix sent it to Guantanamo. Not a
+regression: the first 2×1 KG4 call to reach an alert.
+
+**The fix** (`crates/dxca-core/src/dxcc.rs`): `is_us_kg4` now accepts a
+normalised call of length 4 or 6 (`KG4` + one or three ASCII letters).
+Exceptions still win; `KG4` + two letters stays 105; `KG44` (a digit)
+stays 105. New test `a_kg4_call_with_a_one_letter_suffix_is_the_usa`
+(KG4R, KG4R/P, zone 5, KG44). `just gate` green.
+
+**Not done:** not released or deployed — the fleet still runs v2.26.0 and
+will keep alerting 2×1 KG4 calls as Guantanamo until the next release. The
+1.x Swift app open item below has the same gap, now for 2×1 as well.
 
 ## Session 2026-12-11 — every alert waits for a second spot (v2.26.0)
 
