@@ -888,7 +888,7 @@ cty.xml gap (only its button refreshed it): 2026-08-24, 234,467 users
 against 239,091 live. Fixed the same way in
 [v1.8.13](https://github.com/vu2cpl/DXClusterAggregator-macOS/releases/tag/v1.8.13)
 (weekly, skipped while the marker is off; a 0-user download no longer
-replaces the cache). Not installed: this Mac runs 1.8.12.
+replaces the cache). Installed on this Mac the same day.
 
 ## Session 2026-12-11 — every alert waits for a second spot (v2.26.0)
 
