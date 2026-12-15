@@ -876,7 +876,7 @@ wired up. Its KG4 entries matched the live file. Its resolver checks
 exceptions first, then `isUSKG4`, and drops expired rules at load (so
 `KG4NEX` 1971 does not apply). So KG4 was right there too. Fixed in
 [DXClusterAggregator-macOS#6](https://github.com/vu2cpl/DXClusterAggregator-macOS/pull/6)
-(released as [v1.8.12](https://github.com/vu2cpl/DXClusterAggregator-macOS/releases/tag/v1.8.12) the same day; not installed): it fetches cty.xml alone at launch and whenever the
+(released as [v1.8.12](https://github.com/vu2cpl/DXClusterAggregator-macOS/releases/tag/v1.8.12) the same day, installed on this Mac): it fetches cty.xml alone at launch and whenever the
 file is ≥ 7 days old, on a 6-hourly tick. Verifying it replaced the Mac's
 cached file with Club Log's 2026-12-14 one.
 
