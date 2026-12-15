@@ -68,7 +68,7 @@
   - [DONE in v2.22.2: every alert recorded for every channel — PR #8 (2026-09-25)](#done-in-v2222-every-alert-recorded-for-every-channel--pr-8-2026-09-25)
   - [OPEN: point the feeds at .109 (2026-09-22)](#open-point-the-feeds-at-109-2026-09-22)
   - [DONE in v2.22.2: the Windows box caught up (2026-09-22)](#done-in-v2222-the-windows-box-caught-up-2026-09-22)
-  - [OPEN: the 1.x Swift app has the same KG4 fault (2026-09-22)](#open-the-1x-swift-app-has-the-same-kg4-fault-2026-09-22)
+  - [FIX IN REVIEW: the 1.x Swift app has the same KG4 fault (2026-09-22)](#fix-in-review-the-1x-swift-app-has-the-same-kg4-fault-2026-09-22)
   - [DONE in v2.22.0: the destination source picker, all four tabs, on all five hosts (2026-09-21)](#done-in-v2220-the-destination-source-picker-all-four-tabs-on-all-five-hosts-2026-09-21)
   - [DONE in v2.22.0: source filter for FlexRadio and TCI (2026-09-21)](#done-in-v2220-source-filter-for-flexradio-and-tci-2026-09-21)
   - [OPEN: `install.sh macos` cannot start a disabled agent (2026-09-13)](#open-installsh-macos-cannot-start-a-disabled-agent-2026-09-13)
@@ -3695,13 +3695,17 @@ Guantanamo alerts. See *Session 2026-10-09 (later)*. The original entry:
 Windows `.170` was left on 2.22.0 when v2.22.1 went to the four Pis, because
 Claude Code's auto-mode permission check blocked `deploy/win-deploy.sh`.
 
-### OPEN: the 1.x Swift app has the same KG4 fault (2026-09-22)
+### FIX IN REVIEW: the 1.x Swift app has the same KG4 fault (2026-09-22)
 
 `DXCCResolver.swift` in the DXClusterAggregator repo does the same
 exact-then-longest-prefix walk with no suffix-length rule, so the fallback
 app would raise the same false Guantanamo alerts. It is in maintenance mode,
-so this was not fixed here. The Rust `is_us_kg4` and its tests port across
-directly.
+so this was not fixed here.
+
+**2026-12-15:** ported on Manoj's *"fix the swift app too"*, covering both
+2×3 and 2×1 (v2.26.1's rule): `DXCCResolver.isUSKG4`, in
+[DXClusterAggregator-macOS#5](https://github.com/vu2cpl/DXClusterAggregator-macOS/pull/5).
+Open, not merged or released.
 
 ### DONE in v2.22.0: the destination source picker, all four tabs, on all five hosts (2026-09-21)
 
