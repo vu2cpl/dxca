@@ -548,6 +548,15 @@ tr:last-child td {
   border-bottom: none;
 }
 
+/* How many times a row came up: `Z81Q (5)`, on Spots and Alerts. Quieter than
+   the call it follows — the call is what the eye should land on. */
+.repeats {
+  margin-left: 0.3rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
 /* Numbers line up column-wise, so a count is comparable down the page. */
 td.mono,
 td.num {

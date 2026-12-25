@@ -1820,6 +1820,29 @@ and New Slot alerts** rather than being assumed digital. Note the limitation:
 mode follows the *transmitting* station's band plan, so a Region 1 station
 operating phone low in 40m can be inferred wrongly.
 
+### Repeats share one row: `Z81Q (9)`
+
+A station calling CQ for ten minutes used to fill the Spots table with ten
+rows of itself. It now has one row, showing the newest spot, with the number
+of times it came up in brackets after the call. With **Hide duplicates**
+ticked, which it is on every load:
+
+- Copies of the same spot **within a minute** are one transmission heard by
+  several receivers. They are hidden and not counted.
+- The same spot **again after that** adds one to the number.
+- The same means exactly the same: callsign, band, mode and alert. FT8 and
+  FT4 on one band are two rows. A spot with no callsign is never folded.
+
+The count covers the spots on the page, which is the last few minutes on a
+busy day. Hover it for the time of the first one. Untick **Hide duplicates**
+to see every copy.
+
+The **Alerts** screen has the same tick. There the number is how many alerts
+were sent, because the cooldown sends another one for as long as the station
+stays on. A repeat more than 12 hours after the row's time starts a new row.
+An alert that a channel refused keeps its own row, so a failure is never
+hidden behind a delivered one.
+
 ### Alert history
 
 **Alerts** lists every alert your account raised — newest first, in the
@@ -1920,11 +1943,15 @@ Tick **Status** on a destination and DXCA also publishes two kinds of
 | topic | payload |
 |---|---|
 | `<base>/status` | `{"ts":…,"version":"2.24.0","clusters_online":8,"clusters_total":9,"clusters":{"VU2CPL":{"connected":true,"state":"Live","spot_count":…,"last_spot_unix":…},…},"spots_per_source":{…}}` |
-| `<base>/status/<CALL>` | `{"ts":…,"callsign":"VU2CPL","stats":{"dxcc_worked":…,"dxcc_confirmed":…,"slots_worked":…,"slots_confirmed":…,"challenge_worked":…,"challenge_confirmed":…},"stats_current":{…},"award_stats":{"was_worked":…,"was_confirmed":…,"triple_play":…,"waz_worked":…,"waz_confirmed":…,"iota_worked":…,"iota_confirmed":…,"vucc":[{"band":"6M","worked":…,"confirmed":…}]},"qso_count":…,"last_refresh_unix":…,"recent_alerts":[{"time_unix":…,"callsign":"3Y0J","band":"20M","mode":"FT8","dxcc_name":"Bouvet","level":"new_dxcc","source":"DB0SUE","spotter":"EA3EDU"},…]}` |
+| `<base>/status/<CALL>` | `{"ts":…,"callsign":"VU2CPL","stats":{"dxcc_worked":…,"dxcc_confirmed":…,"slots_worked":…,"slots_confirmed":…,"challenge_worked":…,"challenge_confirmed":…},"stats_current":{…},"award_stats":{"was_worked":…,"was_confirmed":…,"triple_play":…,"waz_worked":…,"waz_confirmed":…,"iota_worked":…,"iota_confirmed":…,"vucc":[{"band":"6M","worked":…,"confirmed":…}]},"qso_count":…,"last_refresh_unix":…,"recent_alerts":[{"time_unix":…,"callsign":"3Y0J","band":"20M","mode":"FT8","dxcc_name":"Bouvet","level":"new_dxcc","source":"DB0SUE","spotter":"EA3EDU","count":3},…]}` |
 
 These are the numbers on the Spots screen's station card and the last five
-rows of **Alerts**, for a dashboard (Home Assistant, Node-RED) that should
-show them without a DXCA login. `<CALL>` is the account's callsign,
+**different** alerts, for a dashboard (Home Assistant, Node-RED) that should
+show them without a DXCA login. `count` (from v2.27.0) is how many times that
+alert was sent, folded as in
+[Repeats share one row](#repeats-share-one-row-z81q-9); `time_unix`, `source`
+and `spotter` are the newest one's. Before v2.27.0 these were the last five
+sent, so one station could fill all five. `<CALL>` is the account's callsign,
 uppercased, with `/`, `+` and `#` turned into `_` so a portable call stays
 one topic level. An account with no ClubLog log loaded gets no per-account
 topic rather than a row of zeroes.

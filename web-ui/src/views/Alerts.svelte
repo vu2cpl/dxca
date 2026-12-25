@@ -33,6 +33,7 @@
     loadReference, bands, modes, levels, levelLabel,
   } from '../lib/reference.svelte';
   import { loadChase, chasedLevels } from '../lib/chase.svelte';
+  import { foldRepeats, ALERT_FOLD_SECS } from '../lib/repeats';
 
   // The notify_* field that gates a level comes FROM THE SERVER, on the
   // level itself (`NotifyUserConfig::notify_field`). This used to be a
@@ -238,6 +239,29 @@
       if (fStatus === 'failed' && a.delivered) return false;
       return true;
     }),
+  );
+
+  /* The cooldown re-sends an alert for as long as the station stays on, so
+     one station could fill the table by itself. Folded, it is one row: the
+     newest alert, and how many went out.
+
+     Which channels refused it is part of the key, so a failure is never
+     folded away under a delivered row — it is the row worth seeing. */
+  let hideDupes = $state(true);
+  const alertKey = (a: any) => {
+    const refused = (a.channels ?? [])
+      .filter((c: any) => !c.ok)
+      .map((c: any) => `${c.name} ${c.target ?? ''}`)
+      .sort();
+    return JSON.stringify([
+      a.callsign, a.band, (a.mode ?? '').toUpperCase(), a.level,
+      a.award_ref ?? '', !!a.delivered, refused,
+    ]);
+  };
+  let rows = $derived(
+    hideDupes
+      ? foldRepeats(shown, alertKey, ALERT_FOLD_SECS)
+      : shown.map((a: any) => ({ row: a, count: 1, firstUnix: a.time_unix })),
   );
 
   let filtering = $derived(
@@ -464,6 +488,11 @@
         <span class="warn">No levels ticked — Telegram is on but nothing will ever ping.</span>
       {/if}
       <span class="counts">
+        <label
+          class="showsel"
+          title="One row per station, band, mode and alert, within 12 hours. The number in brackets is how many alerts were sent. Failed ones keep their own row. Untick to see every alert."
+          ><input type="checkbox" bind:checked={hideDupes} />Hide duplicates</label
+        >
         <label class="showsel" title="How many rows to fetch. The server keeps at most 500 per account.">
           Show
           <select bind:value={limit} onchange={loadSent}>
@@ -573,10 +602,15 @@
             </tr>
           </thead>
           <tbody>
-            {#each shown as a}
+            {#each rows as { row: a, count, firstUnix }}
               <tr data-level={a.level}>
                 <td class="mono">{hhmm(a.time_unix)}Z</td>
-                <td class="mono call">{a.callsign}</td>
+                <td class="mono call"
+                  >{a.callsign}{#if count > 1}<span
+                      class="repeats"
+                      title="{count} alerts sent since {hhmm(firstUnix)}Z">({count})</span
+                    >{/if}</td
+                >
                 <td class="mono muted">{a.spotter || '—'}</td>
                 <td class="muted" title={a.source}>{a.source}</td>
                 <td class="mono">{(a.frequency_hz / 1000).toFixed(1)}</td>
@@ -771,11 +805,13 @@
      ONE ELASTIC COLUMN, which is what this table was missing: with all nine
      fixed it summed past the card and truncated on the right at any window
      under about 1200px, since nothing could give. Now the fixed columns come
-     to 42rem and Source · Spotter takes whatever is left — generous on a wide
+     to 71.25rem and Source · Spotter takes whatever is left — generous on a wide
      window, clipped with a hover on a narrow one. `min-width` on the table is
      the floor below which it scrolls instead of crushing. */
   col.c-time { width: 4.75rem; }
-  col.c-call { width: 6.75rem; }
+  /* A compound call and its repeat count; DXCC gave up the width for it, so
+     Status keeps its room. */
+  col.c-call { width: 8.25rem; }
   col.c-spot { width: 6rem; }
   col.c-src  { width: 8rem; }
   col.c-freq { width: 5.5rem; }
@@ -783,7 +819,7 @@
   col.c-db   { width: 3rem; }
   col.c-df   { width: 3.25rem; }
   col.c-band { width: 3.5rem; }
-  col.c-dxcc { width: 11.5rem; }
+  col.c-dxcc { width: 10rem; }
   col.c-al   { width: 5.75rem; }
   /* Four radios plus Telegram is the realistic worst case; past that the
      cell scrolls rather than pushing Status off the card. */
@@ -916,6 +952,10 @@
     font-weight: 400;
     color: var(--accent);
     margin-left: 0.3rem;
+  }
+
+  .showsel + .showsel {
+    margin-left: 0.6rem;
   }
 
   .showsel {

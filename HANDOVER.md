@@ -2,9 +2,10 @@
 *For continuation in a new Claude session*
 
 <details>
-<summary><b>Contents</b> — 124 sections. Jump; do not read straight through. Looking for one fact? grep the heading text rather than opening the file.</summary>
+<summary><b>Contents</b> — 125 sections. Jump; do not read straight through. Looking for one fact? grep the heading text rather than opening the file.</summary>
 
 - [What this is](#what-this-is)
+- [Session 2026-12-25 (night) — repeated spots and alerts share one row](#session-2026-12-25-night--repeated-spots-and-alerts-share-one-row)
 - [Session 2026-12-25 (later) — K1ABC/P4 is Aruba, slashed exceptions count (v2.26.3)](#session-2026-12-25-later--k1abcp4-is-aruba-slashed-exceptions-count-v2263)
 - [Session 2026-12-25 — W1AW/4AL is the USA, not Mexico (v2.26.2)](#session-2026-12-25--w1aw4al-is-the-usa-not-mexico-v2262)
 - [Session 2026-12-15 — KG4 2×1 calls are the USA too (v2.26.1)](#session-2026-12-15--kg4-21-calls-are-the-usa-too-v2261)
@@ -813,6 +814,53 @@ and the web GUI's design system from the same repo's
 2026-09-22**, having run on noderedpi4 (192.168.1.169) from the 2026-08-27
 cutover. noderedpi4's install is stopped and disabled, kept as the
 rollback. The 1.x macOS app is the retained fallback (maintenance mode).
+
+## Session 2026-12-25 (night) — repeated spots and alerts share one row
+
+**Status: on `main`, NOT released and not deployed.** The fleet is still on
+v2.26.3. It is a feature, so the next release is v2.27.0; the README's MQTT
+table and two code comments already name that version.
+
+**Why.** Manoj: "dxca lists same spots multiple times on the dashboard. can we
+reduce this and put (x)", then the same for Alerts and the shack dashboard.
+*Hide duplicates* only dropped copies under 60 s apart, so a station calling
+for ten minutes had a row per minute. Measured on .109's live spots
+(2026-12-25, newest 1,500 = 9.6 min): 567 rows, now 202. In Alerts the 15 min
+cooldown re-sends for as long as a station stays on, and the MQTT status
+topic's five alerts were all `Z81Q 30M FT8 newBand`.
+
+**The rule** (Manoj): copies seconds or a minute apart are hidden and not
+counted; beyond that they are counted. "Same means exactly same. same mode
+and band etc."
+
+**What changed.**
+
+- `web-ui/src/lib/repeats.ts` (new): `dropCopies` (60 s) and `foldRepeats`,
+  used by both screens.
+- `Dashboard.svelte`: key is call + band + mode + alert. The alert is in the
+  key because an award can hang on what one copy carried (a grid, a state), so
+  a later plain copy must not cover the flagged row.
+- `Alerts.svelte`: new *Hide duplicates* tick, on by default. Key is call +
+  band + mode + level + award + which channels refused it, so a failed
+  delivery keeps its own row. It folds within 12 h, because the Time column has
+  no date. The count text still counts alerts, not rows.
+- `statuspub.rs`: `fold_alerts` reads the account's whole history (max 500),
+  folds, then trims to five different alerts, each with a new `count`. The
+  field is additive, so older readers are unaffected. The rule lives twice, in
+  Rust and TypeScript: change both.
+- The DX column is 9 rem on Spots and 8.25 rem on Alerts, so
+  `VP8/GM0HCQ (12)` fits; on Alerts the DXCC column gave up the width.
+
+**Not changed:** the cooldown (as many Telegram messages as before), the feeds
+to loggers, and what the server stores.
+
+**Checked** in the browser with live spots and made-up alerts: no clipped
+call, *Failed* still readable, unticking brings every row back. `just gate`
+passes, with three new tests on `fold_alerts`. The web side has no test
+runner; its rules were checked with a throwaway script.
+
+The shack dashboard's DXCA card shows `count` from `/shack` v72
+(`vu2cpl-shack`). The Swift app was not changed.
 
 ## Session 2026-12-25 (later) — K1ABC/P4 is Aruba, slashed exceptions count (v2.26.3)
 

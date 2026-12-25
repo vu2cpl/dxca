@@ -24,7 +24,7 @@
 //! a dead publisher (HA's `expire_after` keys on arrival, not on `ts`, but a
 //! human reading the broker can see the age).
 
-use crate::db::SentAlert;
+use crate::db::{ALERT_HISTORY_MAX, SentAlert};
 use crate::nodes::{NodeManager, NodeStatus};
 use crate::pipeline::PipelineState;
 use crate::users::UserService;
@@ -39,7 +39,15 @@ const TICK: Duration = Duration::from_secs(60);
 
 /// How many alerts each account's status carries. A dashboard tile has room
 /// for a handful; the full history is `/api/me/alerts`.
+///
+/// Five different ones, not the last five sent: the cooldown re-sends an
+/// alert for as long as the station stays on, and one station used to fill
+/// the whole tile (Z81Q five times, 2026-12-25).
 const RECENT_ALERTS: usize = 5;
+
+/// How far back a repeat still counts as the same alert. Same value and same
+/// reason as `ALERT_FOLD_SECS` in web-ui/src/lib/repeats.ts.
+const ALERT_FOLD_SECS: i64 = 12 * 3600;
 
 fn now_unix() -> i64 {
     std::time::SystemTime::now()
@@ -69,10 +77,37 @@ pub fn server_payload(
     })
 }
 
+/// One entry per station, band, mode and award: the newest alert, and how
+/// many were sent. `alerts` must be newest first, as the database returns
+/// them.
+///
+/// The Alerts page folds the same way, except that it also keeps failed
+/// deliveries apart; this payload carries no delivery state to keep apart.
+fn fold_alerts(alerts: &[SentAlert], max: usize) -> Vec<(&SentAlert, u32)> {
+    let mut out: Vec<(&SentAlert, u32)> = Vec::new();
+    for a in alerts {
+        // The newest matching entry is the one a repeat belongs to, and it
+        // is the LAST one pushed for that key.
+        let same = out.iter_mut().rev().find(|(b, _)| {
+            b.callsign == a.callsign
+                && b.band == a.band
+                && b.mode.eq_ignore_ascii_case(&a.mode)
+                && b.level == a.level
+                && b.award_ref == a.award_ref
+        });
+        match same {
+            Some((b, n)) if b.time_unix - a.time_unix < ALERT_FOLD_SECS => *n += 1,
+            _ => out.push((a, 1)),
+        }
+    }
+    out.truncate(max);
+    out
+}
+
 /// One alert as the status topic carries it: what a tile shows, nothing
 /// else. Delivery detail (channels, errors) stays in the API, where the
 /// operator who can act on it is logged in.
-fn alert_summary(a: &SentAlert) -> serde_json::Value {
+fn alert_summary(a: &SentAlert, count: u32) -> serde_json::Value {
     serde_json::json!({
         "time_unix": a.time_unix,
         "callsign": a.callsign,
@@ -84,6 +119,8 @@ fn alert_summary(a: &SentAlert) -> serde_json::Value {
         // it when a relaying node named one (empty for local decodes).
         "source": a.source,
         "spotter": a.spotter,
+        // How many times it was sent (v2.27.0); `time_unix` is the newest.
+        "count": count,
     })
 }
 
@@ -107,7 +144,8 @@ fn award_summary(a: &dxca_core::matrix::AwardStats) -> serde_json::Value {
     })
 }
 
-/// One account's payload, or `None` when it has no log loaded.
+/// One account's payload, or `None` when it has no log loaded. `alerts` is
+/// the account's history, newest first; it is folded and trimmed here.
 pub fn user_payload(
     ts: i64,
     callsign: &str,
@@ -126,7 +164,10 @@ pub fn user_payload(
         "award_stats": award_stats.as_ref().map(award_summary),
         "qso_count": meta.map(|m| m.0),
         "last_refresh_unix": meta.map(|m| m.1),
-        "recent_alerts": alerts.iter().map(alert_summary).collect::<Vec<_>>(),
+        "recent_alerts": fold_alerts(alerts, RECENT_ALERTS)
+            .into_iter()
+            .map(|(a, n)| alert_summary(a, n))
+            .collect::<Vec<_>>(),
     }))
 }
 
@@ -154,7 +195,7 @@ fn publish_once(users: &UserService, pipeline: &PipelineState, nodes: &NodeManag
     for user in accounts {
         let alerts = users
             .db
-            .sent_alerts(user.id, RECENT_ALERTS)
+            .sent_alerts(user.id, ALERT_HISTORY_MAX as usize)
             .unwrap_or_default();
         let meta = users.db.matrix_meta(user.id).ok().flatten();
         if let Some(body) = user_payload(
@@ -331,5 +372,76 @@ mod tests {
         // Delivery detail stays behind the login.
         assert!(v["recent_alerts"][0].get("error").is_none());
         assert!(v["recent_alerts"][0].get("channels").is_none());
+        assert_eq!(v["recent_alerts"][0]["count"], 1);
+    }
+
+    fn sent(call: &str, band: &str, level: &str, time_unix: i64) -> SentAlert {
+        SentAlert {
+            time_unix,
+            callsign: call.into(),
+            frequency_hz: 10_136_000,
+            mode: "FT8".into(),
+            band: band.into(),
+            dxcc_name: String::new(),
+            level: level.into(),
+            source: "VU2OY".into(),
+            spotter: String::new(),
+            snr_db: None,
+            award_ref: String::new(),
+            delivered: true,
+            error: String::new(),
+            channels: Default::default(),
+            offset_hz: None,
+        }
+    }
+
+    /// The case this exists for: a station that stays on is re-sent every
+    /// cooldown, and pushed every other station off a five-row tile.
+    #[test]
+    fn a_repeated_alert_is_one_entry_with_a_count() {
+        let t = 1_798_207_261;
+        let mut history: Vec<_> = (0..8)
+            .map(|i| sent("Z81Q", "30M", "newBand", t - i * 900))
+            .collect();
+        history.push(sent("3Y0J", "20M", "newDXCC", t - 8 * 900));
+        let got = fold_alerts(&history, 5);
+        assert_eq!(got.len(), 2, "one row per station, and 3Y0J is visible");
+        assert_eq!((got[0].0.callsign.as_str(), got[0].1), ("Z81Q", 8));
+        assert_eq!(got[0].0.time_unix, t, "the newest one is the one shown");
+        assert_eq!((got[1].0.callsign.as_str(), got[1].1), ("3Y0J", 1));
+    }
+
+    /// Another band, another award or another day is another alert.
+    #[test]
+    fn different_alerts_are_not_folded_together() {
+        let t = 1_798_207_261;
+        let mut grid = sent("Z81Q", "30M", "newGrid", t - 30);
+        grid.award_ref = "KJ75".into();
+        let mut grid2 = grid.clone();
+        grid2.award_ref = "KJ76".into();
+        let history = [
+            sent("Z81Q", "30M", "newBand", t),
+            sent("Z81Q", "20M", "newBand", t - 10),
+            grid,
+            grid2,
+            sent("Z81Q", "30M", "newBand", t - ALERT_FOLD_SECS),
+            // Folds into the older entry above, not into today's.
+            sent("Z81Q", "30M", "newBand", t - ALERT_FOLD_SECS - 900),
+        ];
+        let got: Vec<u32> = fold_alerts(&history, 5).iter().map(|g| g.1).collect();
+        assert_eq!(got, [1, 1, 1, 1, 2]);
+    }
+
+    /// The trim comes after the fold, so repeats never use up the five.
+    #[test]
+    fn five_different_alerts_are_carried() {
+        let t = 1_798_207_261;
+        let calls = ["A1A", "B1B", "C1C", "D1D", "E1E", "F1F"];
+        let history: Vec<_> = (0..24)
+            .map(|i| sent(calls[i % 6], "20M", "newBand", t - i as i64 * 60))
+            .collect();
+        let got = fold_alerts(&history, RECENT_ALERTS);
+        assert_eq!(got.len(), 5);
+        assert!(got.iter().all(|g| g.1 == 4), "counts stay whole");
     }
 }

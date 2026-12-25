@@ -1,7 +1,8 @@
 <script lang="ts">
   // The spots dashboard: status pills + live table (plan §8 page 2).
   // Backfills over /api/spots, then rides /api/stream; filters and the
-  // 60 s duplicate collapse mirror the 1.x display behaviour.
+  // 60 s duplicate collapse mirror the 1.x display behaviour. What repeats
+  // beyond that minute shares one row and is counted.
   import { api, openStream, hhmm, ago } from '../lib/api';
   import { onMount } from 'svelte';
   import ChipGroup from '../lib/ChipGroup.svelte';
@@ -10,6 +11,7 @@
   import { setStatus } from '../lib/status.svelte';
   import { awards, pick, canFilter } from '../lib/awards.svelte';
   import { bandMask, masked, hidden } from '../lib/bandmask.svelte';
+  import { dropCopies, foldRepeats } from '../lib/repeats';
   import {
     loadReference, bands, modes, levels, levelLabel, referenceLoaded,
   } from '../lib/reference.svelte';
@@ -209,20 +211,21 @@
       return true;
     });
     if (hideDupes) {
-      // First occurrence per CALL-BAND-MODE within 60 s (1.x displayedSpots).
-      const lastSeen = new Map<string, number>();
-      rows = rows
-        .slice()
-        .sort((a, b) => b.time_unix - a.time_unix)
-        .filter((s) => {
-          if (!s.dx_call) return true;
-          const key = `${s.dx_call}-${s.band ?? ''}-${s.mode?.toUpperCase()}`;
-          const prev = lastSeen.get(key);
-          // Rows walk newest→oldest: keep the newest, drop older repeats.
-          if (prev !== undefined && prev - s.time_unix < 60) return false;
-          lastSeen.set(key, s.time_unix);
-          return true;
-        });
+      // Two steps. Copies within a minute are one transmission heard by
+      // several receivers (1.x displayedSpots): dropped, not counted. Coming
+      // up again after that is a repeat: same row, newest values, count + 1.
+      //
+      // The alert is part of the key. An award can hang on what ONE copy
+      // carried (a grid, a state), so a plain copy arriving later must not
+      // cover the flagged row with an unflagged one.
+      const key = (s: any) =>
+        s.dx_call
+          ? `${s.dx_call}|${s.band ?? ''}|${(s.mode ?? '').toUpperCase()}|${s.alert ?? ''}`
+          : null;
+      const newestFirst = rows.slice().sort((a, b) => b.time_unix - a.time_unix);
+      rows = foldRepeats(dropCopies(newestFirst, key), key).map((g) =>
+        g.count > 1 ? { ...g.row, repeats: g.count, first_unix: g.firstUnix } : g.row,
+      );
     }
     const dir = sortDesc ? -1 : 1;
     // Hide mode removes rows HERE, after every other narrowing, so the
@@ -326,7 +329,11 @@
 
     <div class="railgroup">
       <span class="railhead">Show</span>
-      <label class="flabel"><input type="checkbox" bind:checked={hideDupes} />Hide duplicates</label>
+      <label
+        class="flabel"
+        title="One row per station, band and mode. Copies within a minute are dropped; the number in brackets is how many times it came up again after that. Untick to see every copy."
+        ><input type="checkbox" bind:checked={hideDupes} />Hide duplicates</label
+      >
       <label class="flabel"><input type="checkbox" bind:checked={cqOnly} />CQ only</label>
       <!-- Who heard it. Beside Hide duplicates because both answer "which
            copies of this do I want to see", not "which spots interest me" —
@@ -518,7 +525,12 @@
               >
                 <td class="mono">{hhmm(s.time_unix)}Z</td>
                 <td class="mono call">
-                  {s.dx_call ?? '—'}{#if s.is_lotw}<span class="lotw" title="LoTW user">●</span>{/if}
+                  {s.dx_call ?? '—'}{#if s.is_lotw}<span class="lotw" title="LoTW user">●</span
+                    >{/if}{#if s.repeats}<span
+                      class="repeats"
+                      title="Came up {s.repeats} times since {hhmm(s.first_unix)}Z — copies within a minute count once"
+                      >({s.repeats})</span
+                    >{/if}
                 </td>
                 <td
                   class="mono spotter"
@@ -812,9 +824,10 @@
   /* Measured at 0.85rem system-ui, plus the 0.9rem cell padding, plus the
      0.75rem the sort caret reserves on every header. Time is set by its own
      header rather than by a timestamp; DXCC is set by the clip threshold (see
-     the note in the markup); Message takes what is left. */
+     the note in the markup); Message takes what is left. DX holds a compound
+     call, the LoTW dot and a three-digit repeat count. */
   col.c-time { width: 4.75rem; }
-  col.c-call { width: 6.75rem; }
+  col.c-call { width: 9rem; }
   col.c-spot { width: 6rem; }
   col.c-src  { width: 8rem; }
   col.c-freq { width: 5.75rem; }

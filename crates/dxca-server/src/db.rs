@@ -854,7 +854,7 @@ pub struct Db {
 
 /// How many sent alerts to keep per user. A shack roster alerts a few dozen
 /// times a day, so this is weeks of history and still trivial to query.
-const ALERT_HISTORY_MAX: i64 = 500;
+pub(crate) const ALERT_HISTORY_MAX: i64 = 500;
 
 /// One delivery attempt for an alert, on one channel.
 ///
