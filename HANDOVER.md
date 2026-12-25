@@ -860,8 +860,9 @@ from `main` at the v2.26.3 tag, .109 first:
 
 Config md5 unchanged on .109 and the three Pis, no restarts, no error, warning
 or panic in their logs. **The whole fleet is on 2.26.3.** `W1AW/4AL` was
-spotted on .109 minutes after the deploy and raised no alert. No
-`K1ABC/P4`-shaped call has been seen yet.
+spotted on .109 after the deploy (17 m CW) and raised no alert, but that is
+weak evidence: all three copies were from one spotter (PY5AMF), and an alert
+waits for a second spot. No `K1ABC/P4`-shaped call has been seen yet.
 
 ## Session 2026-12-25 — W1AW/4AL is the USA, not Mexico (v2.26.2)
 
