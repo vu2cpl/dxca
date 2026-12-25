@@ -289,10 +289,53 @@ fn swap_slash(call: &str) -> Option<String> {
     }
 }
 
+/// `W1AW/4AL` → `W4`: a US call whose suffix is a call-area digit plus a
+/// state in that area. `None` for anything else.
+///
+/// Three characters is one too many for the numeric call-area rule in
+/// [`normalize_call`], so the suffix used to fall through to the prefix
+/// override and `4AL` was read as Mexico's `4A`, `4VA` as Haiti's `4V`. Both
+/// went out as *New Band* alerts on 2026-12-23. The rest either named some
+/// other country (`5TX` Mauritania) or, for areas 1, 2 and 0, none at all.
+///
+/// The state has to belong to the area, and the base call has to be a US
+/// one: "any digit and two letters" would also swallow a real prefix such as
+/// `K1ABC/3DA` (Eswatini).
+///
+/// Answers with the area, not the base call, because the suffix says where
+/// the station IS: `KH6XYZ/4AL` is in Alabama, not Hawaii.
+fn us_area_state(base: &str, suffix: &str) -> Option<String> {
+    let us_call = matches!(
+        base.as_bytes(),
+        [b'K' | b'N' | b'W', _, _, ..] | [b'A', b'A'..=b'L', _, ..]
+    );
+    if !us_call || !suffix.is_ascii() || suffix.len() != 3 {
+        return None;
+    }
+    let (area, state) = suffix.split_at(1);
+    let states: &[&str] = match area {
+        "1" => &["CT", "MA", "ME", "NH", "RI", "VT"],
+        "2" => &["NJ", "NY"],
+        "3" => &["DC", "DE", "MD", "PA"],
+        "4" => &["AL", "FL", "GA", "KY", "NC", "SC", "TN", "VA"],
+        "5" => &["AR", "LA", "MS", "NM", "OK", "TX"],
+        "6" => &["CA"],
+        "7" => &["AZ", "ID", "MT", "NV", "OR", "UT", "WA", "WY"],
+        "8" => &["MI", "OH", "WV"],
+        "9" => &["IL", "IN", "WI"],
+        "0" => &["CO", "IA", "KS", "MN", "MO", "ND", "NE", "SD"],
+        _ => return None,
+    };
+    states.contains(&state).then(|| format!("W{area}"))
+}
+
 /// Normalize a slash-portable callsign, Swift rules verbatim:
 /// portable suffixes drop ("K1JT/P" → K1JT), numeric call-area suffixes
 /// drop ("W1AW/4" → W1AW), and for prefix overrides the shorter side wins
 /// ("VP8/K1JT" → VP8). Splitting skips empty parts (Swift `split` default).
+///
+/// One rule is DXCA's own: a US call with a call area *and* state
+/// ("W1AW/4AL") becomes that call area, see [`us_area_state`].
 fn normalize_call(call: &str) -> String {
     if !call.contains('/') {
         return call.to_string();
@@ -315,6 +358,10 @@ fn normalize_call(call: &str) -> String {
     // digit) → keep the main call.
     if b.len() <= 2 && b.chars().all(|c| c.is_alphanumeric()) && b.chars().any(|c| c.is_numeric()) {
         return a.to_string();
+    }
+
+    if let Some(area) = us_area_state(a, b) {
+        return area;
     }
 
     // Prefix override: the shorter side is usually the location prefix.
@@ -630,6 +677,66 @@ mod tests {
         assert_eq!(r.resolve("K1JT/4"), Some(291)); // call-area drops
         assert_eq!(r.resolve("VP8/K1JT"), Some(141)); // shorter side = location
         assert_eq!(r.resolve("P/VU2CPL"), Some(324)); // leading portable marker
+    }
+
+    /// The real cty.xml prefixes that `W1AW/<area><state>` used to land on,
+    /// next to the US ones.
+    fn us_state_resolver() -> DxccResolver {
+        let mut r = DxccResolver::default();
+        let rules = [
+            ("W", 291),
+            ("K", 291),
+            ("KH6", 110),
+            ("4A", 50),
+            ("4V", 78),
+            ("5T", 444),
+            ("3DA", 468),
+            ("G", 223),
+        ];
+        r.load(
+            data(
+                HashMap::new(),
+                rules.iter().map(|(c, a)| rule(c, *a, false)).collect(),
+            ),
+            0,
+        );
+        r
+    }
+
+    /// Regression: W1AW/4AL alerted as *New Band: MEXICO* and W1AW/4VA as
+    /// HAITI on 2026-12-23, because a three-character suffix was taken for a
+    /// country prefix. Areas 1, 2 and 0 match no prefix, so those calls had
+    /// no entity and could never alert at all.
+    #[test]
+    fn a_us_call_with_area_and_state_is_the_usa() {
+        let r = us_state_resolver();
+        for call in [
+            "W1AW/4AL",
+            "W1AW/4VA",
+            "W1AW/5TX",
+            "W1AW/1CT",
+            "W1AW/2NY",
+            "W1AW/0CO",
+            "K1ABC/3DC",
+            "AA1A/4AL",
+            "w1aw/4al",
+        ] {
+            assert_eq!(r.resolve(call), Some(291), "{call}");
+        }
+        assert_eq!(r.resolve("KH6XYZ/4AL"), Some(291), "Alabama, not Hawaii");
+    }
+
+    /// The other side of the same rule: a suffix that really is a country
+    /// prefix must keep overriding the call, or a genuine new one from a US
+    /// operator abroad would be filed as the USA.
+    #[test]
+    fn a_real_prefix_suffix_still_overrides_a_us_call() {
+        let r = us_state_resolver();
+        assert_eq!(r.resolve("K1ABC/KH6"), Some(110));
+        assert_eq!(r.resolve("K1ABC/3DA"), Some(468), "not a state");
+        assert_eq!(r.resolve("K1ABC/4A1"), Some(50));
+        assert_eq!(r.resolve("W1AW/5AL"), None, "Alabama is not in area 5");
+        assert_eq!(r.resolve("G3XYZ/4AL"), Some(50), "not a US call");
     }
 
     /// The shape of the live cty.xml around `KG4`: a bare `KG4` prefix for
