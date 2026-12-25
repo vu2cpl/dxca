@@ -1002,7 +1002,7 @@ station's cluster login.
 | `crates/dxca-server` | Composition root: config, axum web API, embedded UI; auth + SQLite in M4. Binary is `dxca`. |
 | `web-ui/` | Svelte 5 + Vite + TypeScript (pnpm). Built `dist/` is embedded into the binary. `src/app.css` is the design system — every colour is derived from CSS system colours, so the UI follows the OS light/dark and the header's toggle can pin either. |
 | `config/dxca.example.toml` | Global config template — copy to `config/dxca.toml`. |
-| `deploy/` | Install and update scripts run from the Mac: `pi-deploy.sh` (systemd on a Pi), `win-deploy.sh` and `win-bundle.sh` (Windows), `docker-deploy.sh` + `Dockerfile` (a Docker host). |
+| `deploy/` | Install and update scripts run from the Mac: `pi-deploy.sh` (systemd on a Pi or an x86-64 Linux box), `win-deploy.sh` and `win-bundle.sh` (Windows), `docker-deploy.sh` + `Dockerfile` (a Docker host). |
 
 ## Build
 

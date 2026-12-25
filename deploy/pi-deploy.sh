@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Cross-compile on the Mac and ship dxca to a Pi as a systemd service —
+# Cross-compile on the Mac and ship dxca to a Pi (or an x86-64 Linux box; the
+# architecture is read over ssh) as a systemd service —
 # the "one binary + one TOML" deploy from docs/PLAN.md §9.
 #
 #   deploy/pi-deploy.sh [--no-seed] [user@host]
@@ -18,7 +19,7 @@
 # of the station: two logins fighting on every cluster node, every alert
 # sent twice.
 #
-# Ships by default: the aarch64 binary, deploy/dxca.service, install.sh, and
+# Ships by default: the binary, deploy/dxca.service, install.sh, and
 # — only when the Pi doesn't have them yet — config/dxca.toml and the data/
 # seeds (cty.xml, lotw-users.txt, dxca.db). Then runs install.sh pi remotely.
 #
@@ -45,7 +46,7 @@ HOST=""
 for arg in "$@"; do
   case "$arg" in
     --no-seed) NO_SEED=1 ;;
-    -h|--help) sed -n '2,39p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,41p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -*) echo "pi-deploy: unknown option '$arg'" >&2; exit 2 ;;
     *) HOST="$arg" ;;
   esac
@@ -62,14 +63,24 @@ fi
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$REPO"
 
-echo "Building web UI + aarch64 binary..."
+# Asked of the box, as docker-deploy.sh does: since 2026-12-25 one of the
+# installs is an x86-64 PC (VU2OY's), and an aarch64 binary there installs
+# cleanly and then cannot run.
+ARCH="$(ssh "$HOST" uname -m)"
+case "$ARCH" in
+  aarch64) TARGET=aarch64-unknown-linux-gnu ;;
+  x86_64)  TARGET=x86_64-unknown-linux-gnu ;;
+  *) echo "pi-deploy: unsupported architecture '$ARCH' on $HOST" >&2; exit 1 ;;
+esac
+
+echo "Building web UI + $TARGET binary..."
 pnpm -C web-ui install && pnpm -C web-ui build
-cargo zigbuild --release -p dxca-server --target aarch64-unknown-linux-gnu.2.36
+cargo zigbuild --release -p dxca-server --target "$TARGET.2.36"
 
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
 mkdir -p "$STAGE/deploy" "$STAGE/config" "$STAGE/data"
-cp target/aarch64-unknown-linux-gnu/release/dxca "$STAGE/dxca"
+cp "target/$TARGET/release/dxca" "$STAGE/dxca"
 cp deploy/dxca.service "$STAGE/deploy/"
 cp install.sh "$STAGE/"
 

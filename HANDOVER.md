@@ -135,8 +135,8 @@
 **Created:** 2026-08-26 · **Last updated:** 2026-12-25 · **Status:**
 **v2.27.0 — repeated spots and alerts share one row with a count, on Spots,
 Alerts and the MQTT status topic. Released with the Windows zip 2026-12-25
-and on .109; the three remote Pis and Windows `.170` are still on v2.26.3 (see
-the 2026-12-25 night session).** Before that:
+and on .109, adersh, vu2oy (now `192.168.220.254`) and Windows `.170`; vu2wj
+did not answer and is still on v2.26.3 (see the 2026-12-25 night session).** Before that:
 **v2.26.3 — a letter-digit suffix that is a country prefix is the location
 (`K1ABC/P4` is Aruba), and Club Log exceptions with a slash are matched.
 Released with the Windows zip 2026-12-25; the whole fleet is on it (see the
@@ -824,17 +824,28 @@ rollback. The 1.x macOS app is the retained fallback (maintenance mode).
 **Released** as v2.27.0 (`2f7c46c`) on Manoj's "yes, release it and update
 .109 and the pi", with `dxca-2.27.0-windows-x64.zip`.
 
-**Deployed** the same evening to .109 only, 19:55 IST, from the release commit
-`3eb5b79`:
+**Deployed** the same evening: .109 at 19:55 IST, then "the rest of the fleet"
+on Manoj's word. All from the v2.27.0 code:
 
 | Box | Before → after | Nodes Live | Backup / rollback |
 |---|---|---|---|
 | .109 container | 2.26.3 → **2.27.0** | 9/9 → 9/9 | `dxca.db.pre-v2.27.0` md5 `2aa46b49…` equal, no WAL; image `dxca:2.26.3` kept |
+| adersh `.151` | 2.26.3 → **2.27.0** | 8/8 → 8/8 | `dxca.db.pre-v2.27.0` md5 `46794e15…` equal, no WAL; `dxca.rollback-v2.26.3` |
+| Windows `.170` | 2.26.3 → **2.27.0** | 2/2 → 2/2 | `C:\DXCA\dxca.exe.bak` |
+| vu2oy `192.168.220.254` | 2.26.3 → **2.27.0** | 4/4 → 4/4 | `dxca.db.pre-v2.27.0` md5 `53b2a924…` equal, no WAL; `dxca.rollback-v2.26.3` |
+| vu2wj `.201` | still 2.26.3 | — | no answer on ping, ssh or :7580, tunnel route present |
 
-Config md5 unchanged (`96d635a1…`), no restarts, no error or warning in the
-log. The first status message carried five different stations with counts
-(`Z81Q 30M` ×10, `D2UY 80M` ×5, `V26K 40M` ×3). **adersh, vu2wj, vu2oy and
-Windows `.170` are still on v2.26.3**; Manoj asked for .109 only.
+Config md5 unchanged on .109 and the two remote boxes, no restarts, no error or
+warning in their logs. On .109 the first status message carried five different stations with counts
+(`Z81Q 30M` ×10, `D2UY 80M` ×5, `V26K 40M` ×3).
+
+**VU2OY's install moved today**, in another session: from the Pi
+`192.168.220.51` to the Shack PC `192.168.220.254`, x86-64 Ubuntu, still a
+systemd service. **Do not deploy to .51**: its dxca is stopped and disabled,
+and `install.sh` would start it as a second sender. `pi-deploy.sh` built only
+aarch64, so it now reads the box's architecture over ssh, as
+`docker-deploy.sh` does. The PC got the binary .109 runs (md5 `da12a26a…`),
+not a build on the box, which was at load 11 with UberSDR.
 
 **Why.** Manoj: "dxca lists same spots multiple times on the dashboard. can we
 reduce this and put (x)", then the same for Alerts and the shack dashboard.
@@ -3660,7 +3671,8 @@ sees it.
 | `192.168.1.170` | `manoj` | The shack's Windows box. `win-deploy.sh`, update only. |
 | `192.168.1.151` | `adersh` | Third party, over the VPN. `--no-seed` always. |
 | `192.168.1.201` (hostname `rpi`) | `vu2wj` | Third party. `--no-seed` always. |
-| `192.168.220.51` (hostname `raspberrypi`) | `vu2oy` | **VU2OY (Ranjith).** Third party, over the PiVPN tunnel added 2026-08-30. **Debian 12 bookworm**, self-built. Key auth + NOPASSWD sudo since 2026-08-30. `--no-seed` always. |
+| `192.168.220.254` (hostname `vu2oy`) | `vu2oy` | **VU2OY (Ranjith), since 2026-12-25.** Third party, over the PiVPN tunnel. **x86-64 Ubuntu**, native systemd install in `/opt/dxca`, beside UberSDR. Key auth + NOPASSWD sudo. `pi-deploy.sh --no-seed` always. |
+| `192.168.220.51` (hostname `raspberrypi`) | `vu2oy` | VU2OY's install 2026-08-30 → 2026-12-25 (Debian 12 bookworm). **dxca stopped and disabled there. Do not `pi-deploy.sh` it**: `install.sh` re-enables and starts the service, which makes a second sender. |
 
 **The `~/dxca` source tree on that Pi is Manoj's, not Ranjith's.** An earlier
 version of this entry read the tree — on `main`, at `v2.13.0-1-g2928de8`
