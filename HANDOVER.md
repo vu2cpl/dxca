@@ -134,8 +134,9 @@
 
 **Created:** 2026-08-26 · **Last updated:** 2026-12-25 · **Status:**
 **v2.27.0 — repeated spots and alerts share one row with a count, on Spots,
-Alerts and the MQTT status topic. Released with the Windows zip 2026-12-25;
-not deployed yet (see the 2026-12-25 night session).** Before that:
+Alerts and the MQTT status topic. Released with the Windows zip 2026-12-25
+and on .109; the three remote Pis and Windows `.170` are still on v2.26.3 (see
+the 2026-12-25 night session).** Before that:
 **v2.26.3 — a letter-digit suffix that is a country prefix is the location
 (`K1ABC/P4` is Aruba), and Club Log exceptions with a slash are matched.
 Released with the Windows zip 2026-12-25; the whole fleet is on it (see the
@@ -821,7 +822,19 @@ rollback. The 1.x macOS app is the retained fallback (maintenance mode).
 ## Session 2026-12-25 (night) — repeated spots and alerts share one row (v2.27.0)
 
 **Released** as v2.27.0 (`2f7c46c`) on Manoj's "yes, release it and update
-.109 and the pi", with `dxca-2.27.0-windows-x64.zip`. **Not deployed yet.**
+.109 and the pi", with `dxca-2.27.0-windows-x64.zip`.
+
+**Deployed** the same evening to .109 only, 19:55 IST, from the release commit
+`3eb5b79`:
+
+| Box | Before → after | Nodes Live | Backup / rollback |
+|---|---|---|---|
+| .109 container | 2.26.3 → **2.27.0** | 9/9 → 9/9 | `dxca.db.pre-v2.27.0` md5 `2aa46b49…` equal, no WAL; image `dxca:2.26.3` kept |
+
+Config md5 unchanged (`96d635a1…`), no restarts, no error or warning in the
+log. The first status message carried five different stations with counts
+(`Z81Q 30M` ×10, `D2UY 80M` ×5, `V26K 40M` ×3). **adersh, vu2wj, vu2oy and
+Windows `.170` are still on v2.26.3**; Manoj asked for .109 only.
 
 **Why.** Manoj: "dxca lists same spots multiple times on the dashboard. can we
 reduce this and put (x)", then the same for Alerts and the shack dashboard.
