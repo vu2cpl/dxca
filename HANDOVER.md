@@ -135,7 +135,9 @@
 
 **Created:** 2026-08-26 · **Last updated:** 2026-12-25 · **Status:**
 **v2.27.1 — the Alerts page shows the date (`20-12 1932Z`). Released with the
-Windows zip 2026-12-25 (see the 2026-12-25 late night session).** Before that:
+Windows zip 2026-12-25 and on .109, adersh, vu2oy and Windows `.170`; vu2wj
+did not answer and is still on v2.26.3 (see the 2026-12-25 late night
+session).** Before that:
 **v2.27.0 — repeated spots and alerts share one row with a count, on Spots,
 Alerts and the MQTT status topic. Released with the Windows zip 2026-12-25
 and on .109, adersh, vu2oy (now `192.168.220.254`) and Windows `.170`; vu2wj
@@ -823,6 +825,21 @@ cutover. noderedpi4's install is stopped and disabled, kept as the
 rollback. The 1.x macOS app is the retained fallback (maintenance mode).
 
 ## Session 2026-12-25 (late night) — the Alerts page shows the date (v2.27.1)
+
+**Released** as v2.27.1 (`71263b9`) with `dxca-2.27.1-windows-x64.zip`, and
+**deployed** from that commit the same evening, 20:16–20:18 IST, on Manoj's
+"yes, add it, release and update all four":
+
+| Box | Before → after | Nodes Live | Backup / rollback |
+|---|---|---|---|
+| .109 container | 2.27.0 → **2.27.1** | 9/9 → 9/9 | `dxca.db.pre-v2.27.1` md5 `177738e9…` equal, no WAL; image `dxca:2.27.0` kept |
+| adersh `.151` | 2.27.0 → **2.27.1** | 8/8 → 8/8 | `dxca.db.pre-v2.27.1` md5 `46794e15…` equal, no WAL; `dxca.rollback-v2.27.0` |
+| vu2oy `192.168.220.254` | 2.27.0 → **2.27.1** | 4/4 → 4/4 | `dxca.db.pre-v2.27.1` md5 `53b2a924…` equal, no WAL; `dxca.rollback-v2.27.0` |
+| Windows `.170` | 2.27.0 → **2.27.1** | 2/2 → 2/2 | `C:\DXCA\dxca.exe.bak` |
+| vu2wj `.201` | still 2.26.3 | — | no answer, also after the tunnel restart |
+
+Config md5 unchanged on the three Linux boxes, no restarts, no error or warning
+in their logs, and all four serve the new page.
 
 **Why.** Manoj: "spot has only a time stamp... no dates?". Spots holds the last
 few minutes (the newest 200 were 1 to 12 minutes deep on the four boxes), so
