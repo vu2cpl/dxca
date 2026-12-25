@@ -132,8 +132,8 @@
 
 **Created:** 2026-08-26 · **Last updated:** 2026-12-25 · **Status:**
 **v2.26.2 — a US call signing its area and state (`W1AW/4AL`) is the USA, not
-Mexico. Released with the Windows zip 2026-12-25; not deployed, the fleet is on
-v2.26.1 (see the 2026-12-25 session).** Before that:
+Mexico. Released with the Windows zip 2026-12-25; on .109, vu2oy and Windows, adersh
+and vu2wj still on v2.26.1 (see the 2026-12-25 session).** Before that:
 **v2.26.1 — a `KG4` call with a one-letter suffix (`KG4R`) is the USA, not
 Guantanamo Bay. Released with the Windows zip 2026-12-15; the whole fleet is on
 it (see the 2026-12-15 session).** Before that:
@@ -834,8 +834,22 @@ The WAS lookup was never wrong; it already refuses these suffixes.
   state-suffix fault, read in the source but not run.
 
 **Released** as v2.26.2 (patch, PR #17, squash `19fbcb7`) on Manoj's "Merge
-and release", with `dxca-2.26.2-windows-x64.zip`. **Not deployed**: the fleet
-is still on v2.26.1.
+and release", with `dxca-2.26.2-windows-x64.zip`.
+
+**Deployed** the same morning on Manoj's "Deploy to fleet", from `main` at
+the v2.26.2 tag. adersh and vu2wj did not answer ping, so they are **still on
+v2.26.1** until the tunnels are restarted.
+
+| Box | Before → after | Nodes Live | Backup / rollback |
+|---|---|---|---|
+| .109 container | 2.26.1 → **2.26.2** | 9/9 → 9/9 | `dxca.db.pre-v2.26.2` md5 `33f39f49…` equal, no WAL; image `dxca:2.26.1` kept |
+| vu2oy `192.168.220.51` | 2.26.1 → **2.26.2** | 4/4 → 4/4 | `dxca.db.pre-v2.26.2` md5 `348a78a4…` equal, no WAL; `dxca.rollback-v2.26.1` |
+| Windows `.170` | 2.26.1 → **2.26.2** | 2/2 → 2/2 | `C:\DXCA\dxca.exe.bak` |
+| adersh `.151`, vu2wj `.201` | pending | unreachable | none taken yet |
+
+Config md5 unchanged on .109 and vu2oy, no restarts, no error, warning or
+panic in their logs. No area-and-state call has been spotted since, so the
+live check is still to come.
 
 ## Session 2026-12-15 — KG4 2×1 calls are the USA too (v2.26.1)
 
