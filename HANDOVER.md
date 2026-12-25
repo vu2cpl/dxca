@@ -3638,7 +3638,10 @@ go up by bare name, no path:
 
     sudo wg-quick up Adersh_vu2cpl
     sudo wg-quick up Shaji_vu2wj
-    sudo wg-quick up vu2cpl_Ranjith
+    sudo wg-quick up vu2oy_e50ug
+
+VU2OY went over `vu2cpl_Ranjith` until 2026-12-25. That config is still in the
+folder: **do not run it beside `vu2oy_e50ug`**, both route `192.168.220.0/24`.
 
 Deactivate the app's own tunnels first so no peer runs twice. `wg-quick down`
 with the same names reverses it. Note `wg-quick` rejects a basename with a
@@ -3714,7 +3717,7 @@ sees it.
 | `192.168.1.170` | `manoj` | The shack's Windows box. `win-deploy.sh`, update only. |
 | `192.168.1.151` | `adersh` | Third party, over the VPN. `--no-seed` always. |
 | `192.168.1.201` (hostname `rpi`) | `vu2wj` | Third party. `--no-seed` always. |
-| `192.168.220.254` (hostname `vu2oy`) | `vu2oy` | **VU2OY (Ranjith), since 2026-12-25.** Third party, over the PiVPN tunnel. **x86-64 Ubuntu**, native systemd install in `/opt/dxca`, beside UberSDR. Key auth + NOPASSWD sudo. `pi-deploy.sh --no-seed` always. |
+| `192.168.220.254` (hostname `vu2oy`) | `vu2oy` | **VU2OY (Ranjith), since 2026-12-25.** Third party, over the `vu2oy_e50ug` tunnel. **x86-64 Ubuntu**, native systemd install in `/opt/dxca`, beside UberSDR. Key auth + NOPASSWD sudo. `pi-deploy.sh --no-seed` always. |
 | `192.168.220.51` (hostname `raspberrypi`) | `vu2oy` | VU2OY's install 2026-08-30 → 2026-12-25 (Debian 12 bookworm). **dxca stopped and disabled there. Do not `pi-deploy.sh` it**: `install.sh` re-enables and starts the service, which makes a second sender. |
 
 **The `~/dxca` source tree on that Pi is Manoj's, not Ranjith's.** An earlier
@@ -3738,7 +3741,8 @@ one would stop starting. Raise it only after moving that host to trixie.
 **First deploy from here landed 2026-08-30**, and it retires a manual method:
 until now that box was updated **over RustDesk**, a remote desktop session
 driven by hand. It is now `deploy/pi-deploy.sh --no-seed
-vu2oy@192.168.220.51`, same as the other two third-party Pis.
+vu2oy@192.168.220.51`, same as the other two third-party Pis. (Since 2026-12-25
+the host is `192.168.220.254`; see the table above.)
 
 The first run was deliberately made while he was *already* on v2.13.0, so the
 functional outcome was known-good and the thing actually under test was the
