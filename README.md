@@ -25,6 +25,16 @@ project — joint work by Basil Thomas W6BT, Vinod VU3ESV, and Ram VU3RDD
 
 ## Status
 
+**v2.27.0** (2026-12-25): **repeated spots and alerts share one row, with a
+count: `Z81Q (9)`.** A station calling for ten minutes used to take a row per
+minute on Spots. With **Hide duplicates** ticked it now has one row, showing
+the newest spot and how many times it came up; copies within a minute are
+hidden and not counted. **Alerts** has the same tick, and the MQTT status
+topic carries five different alerts, each with a `count`, instead of the last
+five sent. The messages you receive and the feeds to your loggers do not
+change. Nothing to do on upgrade. See
+[Repeats share one row](#repeats-share-one-row-z81q-9).
+
 **v2.26.3** (2026-12-25): **`K1ABC/P4` is Aruba, and Club Log's exceptions
 with a slash count.** A two-character suffix was always dropped as a call
 area, so `K1ABC/P4` was the USA and a new Aruba raised no alert. A suffix of

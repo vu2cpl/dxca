@@ -5,7 +5,7 @@
 <summary><b>Contents</b> — 125 sections. Jump; do not read straight through. Looking for one fact? grep the heading text rather than opening the file.</summary>
 
 - [What this is](#what-this-is)
-- [Session 2026-12-25 (night) — repeated spots and alerts share one row](#session-2026-12-25-night--repeated-spots-and-alerts-share-one-row)
+- [Session 2026-12-25 (night) — repeated spots and alerts share one row (v2.27.0)](#session-2026-12-25-night--repeated-spots-and-alerts-share-one-row-v2270)
 - [Session 2026-12-25 (later) — K1ABC/P4 is Aruba, slashed exceptions count (v2.26.3)](#session-2026-12-25-later--k1abcp4-is-aruba-slashed-exceptions-count-v2263)
 - [Session 2026-12-25 — W1AW/4AL is the USA, not Mexico (v2.26.2)](#session-2026-12-25--w1aw4al-is-the-usa-not-mexico-v2262)
 - [Session 2026-12-15 — KG4 2×1 calls are the USA too (v2.26.1)](#session-2026-12-15--kg4-21-calls-are-the-usa-too-v2261)
@@ -133,6 +133,9 @@
 </details>
 
 **Created:** 2026-08-26 · **Last updated:** 2026-12-25 · **Status:**
+**v2.27.0 — repeated spots and alerts share one row with a count, on Spots,
+Alerts and the MQTT status topic. Released with the Windows zip 2026-12-25;
+not deployed yet (see the 2026-12-25 night session).** Before that:
 **v2.26.3 — a letter-digit suffix that is a country prefix is the location
 (`K1ABC/P4` is Aruba), and Club Log exceptions with a slash are matched.
 Released with the Windows zip 2026-12-25; the whole fleet is on it (see the
@@ -815,11 +818,10 @@ and the web GUI's design system from the same repo's
 cutover. noderedpi4's install is stopped and disabled, kept as the
 rollback. The 1.x macOS app is the retained fallback (maintenance mode).
 
-## Session 2026-12-25 (night) — repeated spots and alerts share one row
+## Session 2026-12-25 (night) — repeated spots and alerts share one row (v2.27.0)
 
-**Status: on `main`, NOT released and not deployed.** The fleet is still on
-v2.26.3. It is a feature, so the next release is v2.27.0; the README's MQTT
-table and two code comments already name that version.
+**Released** as v2.27.0 (`2f7c46c`) on Manoj's "yes, release it and update
+.109 and the pi", with `dxca-2.27.0-windows-x64.zip`. **Not deployed yet.**
 
 **Why.** Manoj: "dxca lists same spots multiple times on the dashboard. can we
 reduce this and put (x)", then the same for Alerts and the shack dashboard.
