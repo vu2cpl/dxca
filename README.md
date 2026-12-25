@@ -25,6 +25,13 @@ project — joint work by Basil Thomas W6BT, Vinod VU3ESV, and Ram VU3RDD
 
 ## Status
 
+**v2.26.2** (2026-12-25): **`W1AW/4AL` is the USA, not Mexico.** A US call
+that signs its call area and state was resolved by the first characters of
+the suffix, so `/4AL` was Mexico and `/4VA` Haiti, and both raised false *New
+Band* alerts. Such a call is now the USA. A suffix that is a country prefix
+(`K1ABC/KH6`) still says where the station is. Nothing to do on upgrade. See
+[W1AW/4AL is the USA, not Mexico](#w1aw4al-is-the-usa-not-mexico).
+
 **v2.26.1** (2026-12-15): **a `KG4` call with a one-letter suffix is the
 USA, not Guantanamo Bay.** `KG4R`, a US Extra-class call, raised a *New
 Band: Guantanamo Bay* alert. v2.22.1 already sent `KG4` + three letters to
@@ -1511,7 +1518,7 @@ places somewhere else stays there (`KG4TJS` is in Alaska).
 
 ### W1AW/4AL is the USA, not Mexico
 
-A US call that signs its call area **and state** (`W1AW/4AL`, `W1AW/5TX`) is
+*Since v2.26.2.* A US call that signs its call area **and state** (`W1AW/4AL`, `W1AW/5TX`) is
 the **USA**. DXCA used to read the suffix as a country prefix, so `/4AL` was
 Mexico, `/4VA` Haiti and `/5TX` Mauritania, and each could raise a false *New
 Band* alert. Suffixes for call areas 1, 2 and 0 (`/1CT`, `/2NY`, `/0CO`)

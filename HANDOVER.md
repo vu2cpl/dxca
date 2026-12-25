@@ -5,7 +5,7 @@
 <summary><b>Contents</b> — 123 sections. Jump; do not read straight through. Looking for one fact? grep the heading text rather than opening the file.</summary>
 
 - [What this is](#what-this-is)
-- [Session 2026-12-25 — W1AW/4AL is the USA, not Mexico](#session-2026-12-25--w1aw4al-is-the-usa-not-mexico)
+- [Session 2026-12-25 — W1AW/4AL is the USA, not Mexico (v2.26.2)](#session-2026-12-25--w1aw4al-is-the-usa-not-mexico-v2262)
 - [Session 2026-12-15 — KG4 2×1 calls are the USA too (v2.26.1)](#session-2026-12-15--kg4-21-calls-are-the-usa-too-v2261)
 - [Session 2026-12-11 — every alert waits for a second spot (v2.26.0)](#session-2026-12-11--every-alert-waits-for-a-second-spot-v2260)
 - [Session 2026-12-08 — a New DXCC waits for a second spot (v2.25.0)](#session-2026-12-08--a-new-dxcc-waits-for-a-second-spot-v2250)
@@ -130,7 +130,10 @@
 
 </details>
 
-**Created:** 2026-08-26 · **Last updated:** 2026-12-15 · **Status:**
+**Created:** 2026-08-26 · **Last updated:** 2026-12-25 · **Status:**
+**v2.26.2 — a US call signing its area and state (`W1AW/4AL`) is the USA, not
+Mexico. Released with the Windows zip 2026-12-25; not deployed, the fleet is on
+v2.26.1 (see the 2026-12-25 session).** Before that:
 **v2.26.1 — a `KG4` call with a one-letter suffix (`KG4R`) is the USA, not
 Guantanamo Bay. Released with the Windows zip 2026-12-15; the whole fleet is on
 it (see the 2026-12-15 session).** Before that:
@@ -806,7 +809,7 @@ and the web GUI's design system from the same repo's
 cutover. noderedpi4's install is stopped and disabled, kept as the
 rollback. The 1.x macOS app is the retained fallback (maintenance mode).
 
-## Session 2026-12-25 — W1AW/4AL is the USA, not Mexico
+## Session 2026-12-25 — W1AW/4AL is the USA, not Mexico (v2.26.2)
 
 **Why.** RUMlog showed `W1AW/4AL` as Mexico, and Manoj asked how DXCA
 classifies it. The same way. `normalize_call` dropped a call-area suffix of
@@ -830,7 +833,9 @@ The WAS lookup was never wrong; it already refuses these suffixes.
 - The 1.x Swift app's `normalizeCall` (`DXCCResolver.swift`) has the same
   state-suffix fault, read in the source but not run.
 
-**Not released yet.**
+**Released** as v2.26.2 (patch, PR #17, squash `19fbcb7`) on Manoj's "Merge
+and release", with `dxca-2.26.2-windows-x64.zip`. **Not deployed**: the fleet
+is still on v2.26.1.
 
 ## Session 2026-12-15 — KG4 2×1 calls are the USA too (v2.26.1)
 
