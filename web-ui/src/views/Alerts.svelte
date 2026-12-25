@@ -24,7 +24,7 @@
   // able to watch the whole band plan on screen while only being pinged for
   // one slice of it. The two controls look alike on purpose; the wording
   // ("ping me") is what says which one you are editing.
-  import { api, hhmm } from '../lib/api';
+  import { api, dayTime, fullDayTime } from '../lib/api';
   import { onMount } from 'svelte';
   import ChipGroup from '../lib/ChipGroup.svelte';
   import FilterRail from '../lib/FilterRail.svelte';
@@ -604,11 +604,11 @@
           <tbody>
             {#each rows as { row: a, count, firstUnix }}
               <tr data-level={a.level}>
-                <td class="mono">{hhmm(a.time_unix)}Z</td>
+                <td class="mono" title={fullDayTime(a.time_unix)}>{dayTime(a.time_unix)}</td>
                 <td class="mono call"
                   >{a.callsign}{#if count > 1}<span
                       class="repeats"
-                      title="{count} alerts sent since {hhmm(firstUnix)}Z">({count})</span
+                      title="{count} alerts sent since {fullDayTime(firstUnix)}">({count})</span
                     >{/if}</td
                 >
                 <td class="mono muted">{a.spotter || '—'}</td>
@@ -796,21 +796,19 @@
 
   table {
     table-layout: fixed;
-    min-width: 46rem;
+    min-width: 75.25rem;
   }
 
   /* Near the Spots widths, minus the 0.75rem each header there reserves for a
      sort caret — this table does not sort, so it was 6rem of pure air.
      
-     ONE ELASTIC COLUMN, which is what this table was missing: with all nine
-     fixed it summed past the card and truncated on the right at any window
-     under about 1200px, since nothing could give. Now the fixed columns come
-     to 71.25rem and Source · Spotter takes whatever is left — generous on a wide
-     window, clipped with a hover on a narrow one. `min-width` on the table is
-     the floor below which it scrolls instead of crushing. */
-  col.c-time { width: 4.75rem; }
-  /* A compound call and its repeat count; DXCC gave up the width for it, so
-     Status keeps its room. */
+     ONE ELASTIC COLUMN: DXCC. The others are fixed and come to 67rem, and
+     DXCC takes what is left: about 8.4rem in a 1440px window, clipped with a
+     hover, and the whole name on a wider one. `min-width` on the table keeps
+     that 8.4rem on a small window, which scrolls instead of crushing it. */
+  /* Day and time: the history spans weeks, so a bare time names no moment. */
+  col.c-time { width: 7.125rem; }
+  /* A compound call and its repeat count. */
   col.c-call { width: 8.25rem; }
   col.c-spot { width: 6rem; }
   col.c-src  { width: 8rem; }
@@ -819,15 +817,13 @@
   col.c-db   { width: 3rem; }
   col.c-df   { width: 3.25rem; }
   col.c-band { width: 3.5rem; }
-  col.c-dxcc { width: 10rem; }
+  col.c-dxcc { width: auto; }
   col.c-al   { width: 5.75rem; }
   /* Four radios plus Telegram is the realistic worst case; past that the
-     cell scrolls rather than pushing Status off the card. */
-  col.c-chan { width: 9rem; }
-  /* Last and elastic — it takes the slack so the table always fills its card
-     rather than truncating, and "Failed" is short enough that the extra room
-     reads as margin. */
-  col.c-status { width: auto; }
+     chips wrap rather than pushing Status off the card. */
+  col.c-chan { width: 8.5rem; }
+  /* Room for "Failed". */
+  col.c-status { width: 3.875rem; }
 
   td {
     overflow: hidden;
@@ -874,6 +870,7 @@
   th:first-child,
   td:first-child {
     padding-left: 1rem;
+    padding-right: 0.4rem;
   }
 
   th:last-child,

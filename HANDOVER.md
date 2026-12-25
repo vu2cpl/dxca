@@ -2,9 +2,10 @@
 *For continuation in a new Claude session*
 
 <details>
-<summary><b>Contents</b> — 125 sections. Jump; do not read straight through. Looking for one fact? grep the heading text rather than opening the file.</summary>
+<summary><b>Contents</b> — 126 sections. Jump; do not read straight through. Looking for one fact? grep the heading text rather than opening the file.</summary>
 
 - [What this is](#what-this-is)
+- [Session 2026-12-25 (late night) — the Alerts page shows the date (v2.27.1)](#session-2026-12-25-late-night--the-alerts-page-shows-the-date-v2271)
 - [Session 2026-12-25 (night) — repeated spots and alerts share one row (v2.27.0)](#session-2026-12-25-night--repeated-spots-and-alerts-share-one-row-v2270)
 - [Session 2026-12-25 (later) — K1ABC/P4 is Aruba, slashed exceptions count (v2.26.3)](#session-2026-12-25-later--k1abcp4-is-aruba-slashed-exceptions-count-v2263)
 - [Session 2026-12-25 — W1AW/4AL is the USA, not Mexico (v2.26.2)](#session-2026-12-25--w1aw4al-is-the-usa-not-mexico-v2262)
@@ -133,6 +134,8 @@
 </details>
 
 **Created:** 2026-08-26 · **Last updated:** 2026-12-25 · **Status:**
+**v2.27.1 — the Alerts page shows the date (`20-12 1932Z`). Released with the
+Windows zip 2026-12-25 (see the 2026-12-25 late night session).** Before that:
 **v2.27.0 — repeated spots and alerts share one row with a count, on Spots,
 Alerts and the MQTT status topic. Released with the Windows zip 2026-12-25
 and on .109, adersh, vu2oy (now `192.168.220.254`) and Windows `.170`; vu2wj
@@ -819,6 +822,29 @@ and the web GUI's design system from the same repo's
 cutover. noderedpi4's install is stopped and disabled, kept as the
 rollback. The 1.x macOS app is the retained fallback (maintenance mode).
 
+## Session 2026-12-25 (late night) — the Alerts page shows the date (v2.27.1)
+
+**Why.** Manoj: "spot has only a time stamp... no dates?". Spots holds the last
+few minutes (the newest 200 were 1 to 12 minutes deep on the four boxes), so
+the time is enough there. Alerts keeps 500 per account: VU2OY's ran from 5.8
+to 74.7 days back, and every row said only `1932Z`.
+
+**What changed** (web UI only).
+
+- `api.ts`: `dayTime` (`20-12 1932Z`) and `fullDayTime` (with the year). Both
+  UTC, so the date turns at 0000Z, like the time beside it.
+- `Alerts.svelte`: the Time column shows `dayTime`, with the year on hover; the
+  count's hover has the full date too.
+- The elastic column is now **DXCC**, not Status. The date needs 7.125rem, and
+  with Status elastic it was cut off in a 1440px window. DXCC has about 8.4rem
+  there (hover for the full name) and shows whole names on a wide one. The
+  table's `min-width` is 75.25rem, so a small window scrolls instead of
+  crushing a column.
+
+**Checked** in the browser with made-up alerts up to a year old at 1440, 1920
+and 375px: date, call with count, *Failed* and three channels on one line all
+readable. `just gate` passes.
+
 ## Session 2026-12-25 (night) — repeated spots and alerts share one row (v2.27.0)
 
 **Released** as v2.27.0 (`2f7c46c`) on Manoj's "yes, release it and update
@@ -868,8 +894,8 @@ and band etc."
   a later plain copy must not cover the flagged row.
 - `Alerts.svelte`: new *Hide duplicates* tick, on by default. Key is call +
   band + mode + level + award + which channels refused it, so a failed
-  delivery keeps its own row. It folds within 12 h, because the Time column has
-  no date. The count text still counts alerts, not rows.
+  delivery keeps its own row. It folds within 12 h, so a new day's opening is a
+  new row (the Time column had no date then; it has since v2.27.1). The count text still counts alerts, not rows.
 - `statuspub.rs`: `fold_alerts` reads the account's whole history (max 500),
   folds, then trims to five different alerts, each with a new `count`. The
   field is additive, so older readers are unaffected. The rule lives twice, in

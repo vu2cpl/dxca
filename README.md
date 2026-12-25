@@ -25,6 +25,13 @@ project — joint work by Basil Thomas W6BT, Vinod VU3ESV, and Ram VU3RDD
 
 ## Status
 
+**v2.27.1** (2026-12-25): **the Alerts page shows the date.** Its Time column
+had only the time, although the list can go back weeks. It now reads
+`20-12 1932Z` (day-month, UTC), with the year on hover. The country column
+takes the spare width of a wide window, so long names show in full. Spots
+keeps the time alone, because it holds only the last few minutes. Nothing to
+do on upgrade.
+
 **v2.27.0** (2026-12-25): **repeated spots and alerts share one row, with a
 count: `Z81Q (9)`.** A station calling for ten minutes used to take a row per
 minute on Spots. With **Hide duplicates** ticked it now has one row, showing
@@ -1850,6 +1857,7 @@ to see every copy.
 The **Alerts** screen has the same tick. There the number is how many alerts
 were sent, because the cooldown sends another one for as long as the station
 stays on. A repeat more than 12 hours after the row's time starts a new row.
+Each row has its date, `20-12 1932Z`, because the list can go back weeks.
 An alert that a channel refused keeps its own row, so a failure is never
 hidden behind a delivered one.
 

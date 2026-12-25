@@ -9,8 +9,8 @@
 export const SAME_SPOT_SECS = 60;
 
 /// A repeated ALERT folds only this far back, because the alert history spans
-/// weeks and its Time column carries no date: yesterday's opening is its own
-/// row. Spots need no such limit — the page holds minutes of them.
+/// weeks: yesterday's opening is its own row. Spots need no such limit — the
+/// page holds minutes of them.
 export const ALERT_FOLD_SECS = 12 * 3600;
 
 export type Folded<T> = { row: T; count: number; firstUnix: number };

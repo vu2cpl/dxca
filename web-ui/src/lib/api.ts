@@ -85,6 +85,19 @@ export function hhmm(timeUnix: number): string {
   return `${String(h).padStart(2, '0')}${String(m).padStart(2, '0')}`;
 }
 
+/** Day and time, `20-12 1932Z`, for a row that can be weeks old. UTC like the
+ *  time beside it, so the date turns at 0000Z and not at local midnight. */
+export function dayTime(timeUnix: number): string {
+  const [, mm, dd] = new Date(timeUnix * 1000).toISOString().slice(0, 10).split('-');
+  return `${dd}-${mm} ${hhmm(timeUnix)}Z`;
+}
+
+/** The same with the year, `20-12-2026 1932Z`, for a hover. */
+export function fullDayTime(timeUnix: number): string {
+  const [yyyy, mm, dd] = new Date(timeUnix * 1000).toISOString().slice(0, 10).split('-');
+  return `${dd}-${mm}-${yyyy} ${hhmm(timeUnix)}Z`;
+}
+
 export function ago(unix: number | null): string {
   if (!unix) return '—';
   const s = Math.max(0, Math.floor(Date.now() / 1000) - unix);
