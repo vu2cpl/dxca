@@ -25,6 +25,14 @@ project — joint work by Basil Thomas W6BT, Vinod VU3ESV, and Ram VU3RDD
 
 ## Status
 
+**v2.26.3** (2026-12-25): **`K1ABC/P4` is Aruba, and Club Log's exceptions
+with a slash count.** A two-character suffix was always dropped as a call
+area, so `K1ABC/P4` was the USA and a new Aruba raised no alert. A suffix of
+one letter and one digit is now the location when a country uses it. A call
+Club Log lists by name is now matched whole, so `LU8EKC/D` is Argentina and
+not an unknown country. Nothing to do on upgrade. See
+[Portable calls: K1ABC/P4 is Aruba](#portable-calls-k1abcp4-is-aruba).
+
 **v2.26.2** (2026-12-25): **`W1AW/4AL` is the USA, not Mexico.** A US call
 that signs its call area and state was resolved by the first characters of
 the suffix, so `/4AL` was Mexico and `/4VA` Haiti, and both raised false *New
@@ -1530,7 +1538,7 @@ is Hawaii.
 
 ### Portable calls: K1ABC/P4 is Aruba
 
-A suffix of **one letter and one digit** is a country prefix when Club Log has
+*Since v2.26.3.* A suffix of **one letter and one digit** is a country prefix when Club Log has
 a rule for it: `K1ABC/P4` is Aruba, `G3XYZ/W1` the USA and `KH6XYZ/W6` the USA
 mainland. DXCA used to drop every two-character suffix as a call area, so
 these counted as the operator's home country and a new one raised no alert. A

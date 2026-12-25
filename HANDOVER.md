@@ -5,7 +5,7 @@
 <summary><b>Contents</b> — 124 sections. Jump; do not read straight through. Looking for one fact? grep the heading text rather than opening the file.</summary>
 
 - [What this is](#what-this-is)
-- [Session 2026-12-25 (later) — K1ABC/P4 is Aruba, slashed exceptions count](#session-2026-12-25-later--k1abcp4-is-aruba-slashed-exceptions-count)
+- [Session 2026-12-25 (later) — K1ABC/P4 is Aruba, slashed exceptions count (v2.26.3)](#session-2026-12-25-later--k1abcp4-is-aruba-slashed-exceptions-count-v2263)
 - [Session 2026-12-25 — W1AW/4AL is the USA, not Mexico (v2.26.2)](#session-2026-12-25--w1aw4al-is-the-usa-not-mexico-v2262)
 - [Session 2026-12-15 — KG4 2×1 calls are the USA too (v2.26.1)](#session-2026-12-15--kg4-21-calls-are-the-usa-too-v2261)
 - [Session 2026-12-11 — every alert waits for a second spot (v2.26.0)](#session-2026-12-11--every-alert-waits-for-a-second-spot-v2260)
@@ -132,6 +132,10 @@
 </details>
 
 **Created:** 2026-08-26 · **Last updated:** 2026-12-25 · **Status:**
+**v2.26.3 — a letter-digit suffix that is a country prefix is the location
+(`K1ABC/P4` is Aruba), and Club Log exceptions with a slash are matched.
+Released with the Windows zip 2026-12-25; not deployed, the fleet is on
+v2.26.2 (see the later 2026-12-25 session).** Before that:
 **v2.26.2 — a US call signing its area and state (`W1AW/4AL`) is the USA, not
 Mexico. Released with the Windows zip 2026-12-25; the whole fleet is on
 it (see the 2026-12-25 session).** Before that:
@@ -810,7 +814,7 @@ and the web GUI's design system from the same repo's
 cutover. noderedpi4's install is stopped and disabled, kept as the
 rollback. The 1.x macOS app is the retained fallback (maintenance mode).
 
-## Session 2026-12-25 (later) — K1ABC/P4 is Aruba, slashed exceptions count
+## Session 2026-12-25 (later) — K1ABC/P4 is Aruba, slashed exceptions count (v2.26.3)
 
 **Why.** Left open by the W1AW/4AL fix: `normalize_call` dropped every
 two-character suffix as a call area, so `K1ABC/P4` was the USA and
@@ -840,7 +844,9 @@ other 158 match no prefix, or the probe call's own country.
 country when it happens to be a prefix (`/2M` for the band is Scotland). Club
 Log reads it the same way.
 
-**Not released yet.**
+**Released** as v2.26.3 (patch, PR #18, squash `b35f490`) on Manoj's "Merge
+and release", with `dxca-2.26.3-windows-x64.zip`. **Not deployed**: the fleet
+is still on v2.26.2.
 
 ## Session 2026-12-25 — W1AW/4AL is the USA, not Mexico (v2.26.2)
 
