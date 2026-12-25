@@ -105,7 +105,7 @@ impl DxccResolver {
     /// `None` when nothing gives a zone, or when the value is outside 1–40:
     /// a zone we cannot place is not a zone to award.
     pub fn zone(&self, callsign: &str) -> Option<i32> {
-        let clean = normalize_call(&callsign.to_uppercase());
+        let clean = self.place(&callsign.to_uppercase());
         let z = self
             .exact_zone
             .get(&clean)
@@ -127,6 +127,40 @@ impl DxccResolver {
         (1..=40).contains(&z).then_some(z)
     }
 
+    /// The form of `call` that says where the station **is**: what the
+    /// exact and prefix rules are looked up with. `call` is uppercase.
+    ///
+    /// Two steps come before [`normalize_call`], because both need the
+    /// loaded rules:
+    ///
+    /// 1. A slashed call ClubLog lists as an exception is used whole.
+    ///    Normalising first dropped or swapped a part, so an exception with a
+    ///    slash in it could never match: `LU8EKC/D` (Argentina) was looked up
+    ///    as `D` and had no entity.
+    /// 2. A suffix of one letter and one digit is a prefix when some rule
+    ///    matches it: `K1ABC/P4` is Aruba. `normalize_call` drops every
+    ///    two-character suffix as a call area, which hid a real new one
+    ///    behind the operator's home country. With no matching rule (`/1M`)
+    ///    it is still dropped.
+    ///
+    /// Step 2 needs step 1: ClubLog lists `VE2EDK/Z2` as Canada precisely
+    /// because the suffix rule alone says Zimbabwe.
+    fn place(&self, call: &str) -> String {
+        if call.contains('/') && self.exact.contains_key(call) {
+            return call.to_string();
+        }
+        if let Some(suffix) = two_char_prefix_suffix(call)
+            && self
+                .sorted_prefixes
+                .iter()
+                .find(|p| suffix.starts_with(p.as_str()))
+                .is_some_and(|p| self.prefix[p] > 0)
+        {
+            return suffix.to_string();
+        }
+        normalize_call(call)
+    }
+
     /// Resolve to a DXCC entity id; None when unloaded, unmatched, or the
     /// call is a ClubLog non-DX operation (exact rule with adif 0).
     ///
@@ -134,7 +168,7 @@ impl DxccResolver {
     /// as data — a `KG4` 2×1 or 2×3 call is the USA, see [`is_us_kg4`] — then the
     /// longest matching prefix.
     pub fn resolve(&self, callsign: &str) -> Option<i32> {
-        let clean = normalize_call(&callsign.to_uppercase());
+        let clean = self.place(&callsign.to_uppercase());
         if let Some(&adif) = self.exact.get(&clean) {
             return (adif > 0).then_some(adif);
         }
@@ -153,7 +187,7 @@ impl DxccResolver {
     /// True when ClubLog flags the call as a non-DX operation (beacons,
     /// satellites, Internet gateways — exact records with adif 0).
     pub fn is_non_dx_operation(&self, callsign: &str) -> bool {
-        let clean = normalize_call(&callsign.to_uppercase());
+        let clean = self.place(&callsign.to_uppercase());
         self.exact.get(&clean) == Some(&0)
     }
 
@@ -267,7 +301,7 @@ const USA: i32 = 291;
 /// (`KG4TJS` Alaska, `KG4FJB` Hawaii), never the ones that are simply USA.
 /// Those exceptions still win — both callers check them first.
 ///
-/// Takes a [`normalize_call`] result, so `KG4OJT/P` qualifies while
+/// Takes a [`DxccResolver::place`] result, so `KG4OJT/P` qualifies while
 /// `KG4/KG4OJT` — a US station operating from Guantanamo — normalises to
 /// `KG4` and does not. `KG44WW`, a special-event call, has a digit in its
 /// suffix and does not either.
@@ -287,6 +321,21 @@ fn swap_slash(call: &str) -> Option<String> {
         [a, b] => Some(format!("{b}/{a}")),
         _ => None,
     }
+}
+
+/// The `P4` of `K1ABC/P4`: the suffix of a two-part call when it is exactly
+/// one letter and one digit, in either order (`P4`, `4X`). `None` otherwise.
+///
+/// The base has to be longer than two characters: in `P4/W1` neither side is
+/// a callsign, so there is no suffix to read.
+fn two_char_prefix_suffix(call: &str) -> Option<&str> {
+    let (base, suffix) = call.split_once('/')?;
+    let [a, b] = suffix.as_bytes() else {
+        return None;
+    };
+    let mixed = (a.is_ascii_uppercase() && b.is_ascii_digit())
+        || (a.is_ascii_digit() && b.is_ascii_uppercase());
+    (mixed && base.len() > 2).then_some(suffix)
 }
 
 /// `W1AW/4AL` → `W4`: a US call whose suffix is a call-area digit plus a
@@ -333,6 +382,9 @@ fn us_area_state(base: &str, suffix: &str) -> Option<String> {
 /// portable suffixes drop ("K1JT/P" → K1JT), numeric call-area suffixes
 /// drop ("W1AW/4" → W1AW), and for prefix overrides the shorter side wins
 /// ("VP8/K1JT" → VP8). Splitting skips empty parts (Swift `split` default).
+///
+/// [`DxccResolver::place`] runs first and keeps the two-character suffixes
+/// that are country prefixes (`K1ABC/P4`) from reaching here.
 ///
 /// One rule is DXCA's own: a US call with a call area *and* state
 /// ("W1AW/4AL") becomes that call area, see [`us_area_state`].
@@ -724,6 +776,66 @@ mod tests {
             assert_eq!(r.resolve(call), Some(291), "{call}");
         }
         assert_eq!(r.resolve("KH6XYZ/4AL"), Some(291), "Alabama, not Hawaii");
+    }
+
+    fn two_char_resolver() -> DxccResolver {
+        let mut r = DxccResolver::default();
+        let mut rules: Vec<PrefixRule> = [
+            ("K", 291),
+            ("W", 291),
+            ("KH6", 110),
+            ("G", 223),
+            ("P4", 91),
+            ("4X", 336),
+            ("Z2", 452),
+            ("VE", 1),
+            ("LU", 100),
+        ]
+        .iter()
+        .map(|(c, a)| rule(c, *a, false))
+        .collect();
+        rules.push(rule("VE2EDK/Z2", 1, true));
+        rules.push(rule("LU8EKC/D", 100, true));
+        rules.push(rule("K1ABC/4X", 0, true));
+        r.load(data(HashMap::new(), rules), 0);
+        r
+    }
+
+    /// Regression: a two-character suffix was always dropped as a call area,
+    /// so `K1ABC/P4` was the USA and a new Aruba raised no alert.
+    #[test]
+    fn a_two_character_prefix_suffix_is_the_location() {
+        let r = two_char_resolver();
+        assert_eq!(r.resolve("K1ABC/P4"), Some(91));
+        assert_eq!(r.resolve("k1abc/p4"), Some(91));
+        assert_eq!(r.resolve("G3XYZ/4X"), Some(336), "digit first");
+        assert_eq!(r.resolve("G3XYZ/W1"), Some(291));
+        assert_eq!(r.resolve("KH6XYZ/W6"), Some(291), "mainland, not Hawaii");
+        assert_eq!(r.resolve("P4/K1ABC"), Some(91), "prefix first, as before");
+    }
+
+    /// What must still be dropped: a bare call area, and a suffix no country
+    /// prefix matches. Reading `/1M` as a place would leave the call with no
+    /// entity at all.
+    #[test]
+    fn a_two_character_suffix_that_is_no_prefix_is_still_dropped() {
+        let r = two_char_resolver();
+        assert_eq!(r.resolve("K1ABC/4"), Some(291));
+        assert_eq!(r.resolve("G3XYZ/1M"), Some(223));
+        assert_eq!(r.resolve("G3XYZ/10"), Some(223));
+        assert_eq!(r.resolve("G3XYZ/MM"), Some(223));
+    }
+
+    /// ClubLog's slashed exceptions could never match, because the call was
+    /// normalised before the lookup. They also have to beat the suffix rule.
+    #[test]
+    fn an_exception_with_a_slash_wins() {
+        let r = two_char_resolver();
+        assert_eq!(r.resolve("VE2EDK/Z2"), Some(1), "Canada, not Zimbabwe");
+        assert_eq!(r.resolve("VE2XYZ/Z2"), Some(452), "not listed");
+        assert_eq!(r.resolve("LU8EKC/D"), Some(100), "had no entity");
+        assert_eq!(r.resolve("K1ABC/4X"), None, "listed as a non-DX operation");
+        assert!(r.is_non_dx_operation("K1ABC/4X"));
     }
 
     /// The other side of the same rule: a suffix that really is a country

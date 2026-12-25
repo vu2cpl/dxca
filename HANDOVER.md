@@ -2,9 +2,10 @@
 *For continuation in a new Claude session*
 
 <details>
-<summary><b>Contents</b> — 123 sections. Jump; do not read straight through. Looking for one fact? grep the heading text rather than opening the file.</summary>
+<summary><b>Contents</b> — 124 sections. Jump; do not read straight through. Looking for one fact? grep the heading text rather than opening the file.</summary>
 
 - [What this is](#what-this-is)
+- [Session 2026-12-25 (later) — K1ABC/P4 is Aruba, slashed exceptions count](#session-2026-12-25-later--k1abcp4-is-aruba-slashed-exceptions-count)
 - [Session 2026-12-25 — W1AW/4AL is the USA, not Mexico (v2.26.2)](#session-2026-12-25--w1aw4al-is-the-usa-not-mexico-v2262)
 - [Session 2026-12-15 — KG4 2×1 calls are the USA too (v2.26.1)](#session-2026-12-15--kg4-21-calls-are-the-usa-too-v2261)
 - [Session 2026-12-11 — every alert waits for a second spot (v2.26.0)](#session-2026-12-11--every-alert-waits-for-a-second-spot-v2260)
@@ -809,6 +810,38 @@ and the web GUI's design system from the same repo's
 cutover. noderedpi4's install is stopped and disabled, kept as the
 rollback. The 1.x macOS app is the retained fallback (maintenance mode).
 
+## Session 2026-12-25 (later) — K1ABC/P4 is Aruba, slashed exceptions count
+
+**Why.** Left open by the W1AW/4AL fix: `normalize_call` dropped every
+two-character suffix as a call area, so `K1ABC/P4` was the USA and
+`G3XYZ/W1` England. That hides a real new one instead of raising a false one.
+
+**The fix** (`crates/dxca-core/src/dxcc.rs`). New `DxccResolver::place`, used
+by `resolve`, `zone` and `is_non_dx_operation` in front of `normalize_call`:
+
+1. A slashed call that is itself an exact exception is looked up whole.
+   Before, the call was normalised first, so an exception with a slash could
+   never match, although `resolve` was documented as "exact first".
+   `LU8EKC/D` was looked up as `D` and had no entity.
+2. A suffix of one letter and one digit is the location when a loaded prefix
+   matches it, and is dropped as before when none does (`/1M`).
+
+Step 1 was not in the original ask. It is there because step 2 needs it:
+Club Log lists `VE2EDK/Z2` as Canada precisely because its own suffix rule
+says Zimbabwe.
+
+**Checked** against the 2026-12-14 cty.xml with DXCA's own resolver: of the
+1,769 active exceptions with a slash, 197 resolved to Club Log's entity
+before and all 1,769 do now (391 of the wrong ones were calls Club Log lists
+as invalid, adif 0). 362 of the 520 letter-digit suffixes are now a place; the
+other 158 match no prefix, or the probe call's own country.
+
+**Trade-off.** A two-character suffix meant as something else is now read as a
+country when it happens to be a prefix (`/2M` for the band is Scotland). Club
+Log reads it the same way.
+
+**Not released yet.**
+
 ## Session 2026-12-25 — W1AW/4AL is the USA, not Mexico (v2.26.2)
 
 **Why.** RUMlog showed `W1AW/4AL` as Mexico, and Manoj asked how DXCA
@@ -827,8 +860,9 @@ swallow real prefixes such as `/3DA` (Eswatini). All 49 now resolve to 291.
 The WAS lookup was never wrong; it already refuses these suffixes.
 
 **Not fixed, same function.**
-- A real two-character prefix is dropped as if it were a call area:
-  `K1ABC/P4` (Aruba) resolves to the USA and `G3XYZ/W1` to England.
+- [Fixed later the same day, next section up] A real two-character prefix is
+  dropped as if it were a call area: `K1ABC/P4` (Aruba) resolves to the USA
+  and `G3XYZ/W1` to England.
 - The zone is still the USA's own 5 when no state is known, as for `W1AW/4`.
 - The 1.x Swift app's `normalizeCall` (`DXCCResolver.swift`) has the same
   state-suffix fault, read in the source but not run.

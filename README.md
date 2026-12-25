@@ -1528,6 +1528,19 @@ The state has to belong to the call area, and the call has to be a US one. A
 suffix that is a country prefix still says where the station is: `K1ABC/KH6`
 is Hawaii.
 
+### Portable calls: K1ABC/P4 is Aruba
+
+A suffix of **one letter and one digit** is a country prefix when Club Log has
+a rule for it: `K1ABC/P4` is Aruba, `G3XYZ/W1` the USA and `KH6XYZ/W6` the USA
+mainland. DXCA used to drop every two-character suffix as a call area, so
+these counted as the operator's home country and a new one raised no alert. A
+bare call area (`K1ABC/4`) and a suffix no country uses (`/1M`) are still
+dropped.
+
+Club Log's own exceptions win, now also for calls with a slash. Its list
+carries some 1,800 of them, such as `VE2EDK/Z2` (Canada, not Zimbabwe) and
+`LU8EKC/D` (Argentina).
+
 ### A hashed call names the station being called
 
 *Since v2.23.2.* An FT8/FT4 decode such as `CP6CL <...> RR73`
