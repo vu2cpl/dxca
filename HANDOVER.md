@@ -2,9 +2,10 @@
 *For continuation in a new Claude session*
 
 <details>
-<summary><b>Contents</b> — 122 sections. Jump; do not read straight through. Looking for one fact? grep the heading text rather than opening the file.</summary>
+<summary><b>Contents</b> — 123 sections. Jump; do not read straight through. Looking for one fact? grep the heading text rather than opening the file.</summary>
 
 - [What this is](#what-this-is)
+- [Session 2026-12-25 — W1AW/4AL is the USA, not Mexico](#session-2026-12-25--w1aw4al-is-the-usa-not-mexico)
 - [Session 2026-12-15 — KG4 2×1 calls are the USA too (v2.26.1)](#session-2026-12-15--kg4-21-calls-are-the-usa-too-v2261)
 - [Session 2026-12-11 — every alert waits for a second spot (v2.26.0)](#session-2026-12-11--every-alert-waits-for-a-second-spot-v2260)
 - [Session 2026-12-08 — a New DXCC waits for a second spot (v2.25.0)](#session-2026-12-08--a-new-dxcc-waits-for-a-second-spot-v2250)
@@ -804,6 +805,32 @@ and the web GUI's design system from the same repo's
 2026-09-22**, having run on noderedpi4 (192.168.1.169) from the 2026-08-27
 cutover. noderedpi4's install is stopped and disabled, kept as the
 rollback. The 1.x macOS app is the retained fallback (maintenance mode).
+
+## Session 2026-12-25 — W1AW/4AL is the USA, not Mexico
+
+**Why.** RUMlog showed `W1AW/4AL` as Mexico, and Manoj asked how DXCA
+classifies it. The same way. `normalize_call` dropped a call-area suffix of
+one or two characters (`/4`), but `4AL` is three, so it was taken for a
+country prefix and matched Mexico's `4A`. All 49 area-and-state suffixes
+tried (48 states and DC) failed against Club Log's 2026-12-14 cty.xml: 30
+named another country, 19 named none. Two false *New Band* alerts went out on
+2026-12-23 UTC: W1AW/4VA (Haiti, 160 m) and W1AW/4AL (Mexico, 80 m).
+
+**The fix** (`crates/dxca-core/src/dxcc.rs`): `us_area_state` turns a US call
+with a call-area digit plus a state *of that area* into the area (`W4`). Not
+into the base call, because the suffix says where the station is:
+`KH6XYZ/4AL` is Alabama. Rejected: any digit plus two letters, which would
+swallow real prefixes such as `/3DA` (Eswatini). All 49 now resolve to 291.
+The WAS lookup was never wrong; it already refuses these suffixes.
+
+**Not fixed, same function.**
+- A real two-character prefix is dropped as if it were a call area:
+  `K1ABC/P4` (Aruba) resolves to the USA and `G3XYZ/W1` to England.
+- The zone is still the USA's own 5 when no state is known, as for `W1AW/4`.
+- The 1.x Swift app's `normalizeCall` (`DXCCResolver.swift`) has the same
+  state-suffix fault, read in the source but not run.
+
+**Not released yet.**
 
 ## Session 2026-12-15 — KG4 2×1 calls are the USA too (v2.26.1)
 

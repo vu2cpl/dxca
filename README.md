@@ -1509,6 +1509,18 @@ the USA, and `KG4/KG4OJT` (a US operator actually at Guantanamo) is
 Guantanamo. ClubLog's own exceptions still win, so a 2×3 call that cty.xml
 places somewhere else stays there (`KG4TJS` is in Alaska).
 
+### W1AW/4AL is the USA, not Mexico
+
+A US call that signs its call area **and state** (`W1AW/4AL`, `W1AW/5TX`) is
+the **USA**. DXCA used to read the suffix as a country prefix, so `/4AL` was
+Mexico, `/4VA` Haiti and `/5TX` Mauritania, and each could raise a false *New
+Band* alert. Suffixes for call areas 1, 2 and 0 (`/1CT`, `/2NY`, `/0CO`)
+matched no country at all, so those calls could not alert.
+
+The state has to belong to the call area, and the call has to be a US one. A
+suffix that is a country prefix still says where the station is: `K1ABC/KH6`
+is Hawaii.
+
 ### A hashed call names the station being called
 
 *Since v2.23.2.* An FT8/FT4 decode such as `CP6CL <...> RR73`
