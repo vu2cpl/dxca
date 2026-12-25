@@ -886,8 +886,9 @@ The WAS lookup was never wrong; it already refuses these suffixes.
   dropped as if it were a call area: `K1ABC/P4` (Aruba) resolves to the USA
   and `G3XYZ/W1` to England.
 - The zone is still the USA's own 5 when no state is known, as for `W1AW/4`.
-- The 1.x Swift app's `normalizeCall` (`DXCCResolver.swift`) has the same
-  state-suffix fault, read in the source but not run.
+- [Fixed in the Swift app's v1.8.14, 2026-12-25] The 1.x Swift app had the
+  same state-suffix fault, and the two in the next section up. It now agrees
+  with this resolver on all 112,905 calls compared.
 
 **Released** as v2.26.2 (patch, PR #17, squash `19fbcb7`) on Manoj's "Merge
 and release", with `dxca-2.26.2-windows-x64.zip`.
