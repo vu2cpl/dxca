@@ -134,8 +134,8 @@
 **Created:** 2026-08-26 · **Last updated:** 2026-12-25 · **Status:**
 **v2.26.3 — a letter-digit suffix that is a country prefix is the location
 (`K1ABC/P4` is Aruba), and Club Log exceptions with a slash are matched.
-Released with the Windows zip 2026-12-25; not deployed, the fleet is on
-v2.26.2 (see the later 2026-12-25 session).** Before that:
+Released with the Windows zip 2026-12-25; the whole fleet is on it (see the
+later 2026-12-25 session).** Before that:
 **v2.26.2 — a US call signing its area and state (`W1AW/4AL`) is the USA, not
 Mexico. Released with the Windows zip 2026-12-25; the whole fleet is on
 it (see the 2026-12-25 session).** Before that:
@@ -845,8 +845,23 @@ country when it happens to be a prefix (`/2M` for the band is Scotland). Club
 Log reads it the same way.
 
 **Released** as v2.26.3 (patch, PR #18, squash `b35f490`) on Manoj's "Merge
-and release", with `dxca-2.26.3-windows-x64.zip`. **Not deployed**: the fleet
-is still on v2.26.2.
+and release", with `dxca-2.26.3-windows-x64.zip`.
+
+**Deployed** to the whole fleet the same day on Manoj's "Deploy to fleet",
+from `main` at the v2.26.3 tag, .109 first:
+
+| Box | Before → after | Nodes Live | Backup / rollback |
+|---|---|---|---|
+| .109 container | 2.26.2 → **2.26.3** | 9/9 → 9/9 | `dxca.db.pre-v2.26.3` md5 `33f39f49…` equal, no WAL; image `dxca:2.26.2` kept |
+| adersh `.151` | 2.26.2 → **2.26.3** | 7/7 → 7/7 | `dxca.db.pre-v2.26.3` md5 `63da5928…` equal, no WAL; `dxca.rollback-v2.26.2` |
+| vu2wj `.201` | 2.26.2 → **2.26.3** | 4/4 → 4/4 | `dxca.db.pre-v2.26.3` md5 `bbbdf0cd…` equal, no WAL; `dxca.rollback-v2.26.2` |
+| vu2oy `192.168.220.51` | 2.26.2 → **2.26.3** | 4/4 → 4/4 | `dxca.db.pre-v2.26.3` md5 `348a78a4…` equal, no WAL; `dxca.rollback-v2.26.2` |
+| Windows `.170` | 2.26.2 → **2.26.3** | 2/2 → 2/2 | `C:\DXCA\dxca.exe.bak` |
+
+Config md5 unchanged on .109 and the three Pis, no restarts, no error, warning
+or panic in their logs. **The whole fleet is on 2.26.3.** `W1AW/4AL` was
+spotted on .109 minutes after the deploy and raised no alert. No
+`K1ABC/P4`-shaped call has been seen yet.
 
 ## Session 2026-12-25 — W1AW/4AL is the USA, not Mexico (v2.26.2)
 
