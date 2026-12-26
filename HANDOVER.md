@@ -5,7 +5,7 @@
 <summary><b>Contents</b> — 127 sections. Jump; do not read straight through. Looking for one fact? grep the heading text rather than opening the file.</summary>
 
 - [What this is](#what-this-is)
-- [Session 2026-12-26 — error messages no longer hold passwords (unreleased)](#session-2026-12-26--error-messages-no-longer-hold-passwords-unreleased)
+- [Session 2026-12-26 — error messages no longer hold passwords (v2.27.2)](#session-2026-12-26--error-messages-no-longer-hold-passwords-v2272)
 - [Session 2026-12-25 (late night) — the Alerts page shows the date (v2.27.1)](#session-2026-12-25-late-night--the-alerts-page-shows-the-date-v2271)
 - [Session 2026-12-25 (night) — repeated spots and alerts share one row (v2.27.0)](#session-2026-12-25-night--repeated-spots-and-alerts-share-one-row-v2270)
 - [Session 2026-12-25 (later) — K1ABC/P4 is Aruba, slashed exceptions count (v2.26.3)](#session-2026-12-25-later--k1abcp4-is-aruba-slashed-exceptions-count-v2263)
@@ -135,8 +135,9 @@
 </details>
 
 **Created:** 2026-08-26 · **Last updated:** 2026-12-26 · **Status:**
-**On `main`, not released: error messages no longer hold the Telegram token,
-the Club Log key or the LoTW password (see the 2026-12-26 session).** Released:
+**v2.27.2 — error messages no longer hold the Telegram token, the Club Log
+key or the LoTW password. Released with the Windows zip 2026-12-26 (see the
+2026-12-26 session).** Before that:
 **v2.27.1 — the Alerts page shows the date (`20-12 1932Z`). Released with the
 Windows zip 2026-12-25 and on .109, adersh, vu2oy and Windows `.170`; vu2wj
 did not answer and is still on v2.26.3 (see the 2026-12-25 late night
@@ -827,10 +828,11 @@ and the web GUI's design system from the same repo's
 cutover. noderedpi4's install is stopped and disabled, kept as the
 rollback. The 1.x macOS app is the retained fallback (maintenance mode).
 
-## Session 2026-12-26 — error messages no longer hold passwords (unreleased)
+## Session 2026-12-26 — error messages no longer hold passwords (v2.27.2)
 
-**On `main`, not released and on no box yet.** Manoj asked for the Telegram
-part ("yes.fix it"); the other two are the same fault.
+**Released** as v2.27.2 on Manoj's "yes, release it and update all four". He
+had asked for the Telegram part ("yes.fix it"); the other two are the same
+fault.
 
 **The fault.** `ureq::Error` prints the full request URL first, and three
 requests carry a secret in the URL. `format!("…: {e}")` therefore wrote it
@@ -864,8 +866,6 @@ gate` passes, 382 tests.
 **What the fix cannot reach.** Lines already in a service log stay until the
 log rotates, and `dxca.db.pre-v…` backups keep the old rows. The database
 itself still stores the token and passwords, as it must; it is `0600`.
-
-**Next:** release and deploy, on Manoj's word.
 
 ## Session 2026-12-25 (late night) — the Alerts page shows the date (v2.27.1)
 

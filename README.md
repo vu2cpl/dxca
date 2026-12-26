@@ -25,6 +25,15 @@ project — joint work by Basil Thomas W6BT, Vinod VU3ESV, and Ram VU3RDD
 
 ## Status
 
+**v2.27.2** (2026-12-26): **error messages no longer contain passwords.** When
+a request failed, the error text began with the full web address, and three of
+those addresses carry a secret: the Telegram bot token, the Club Log API key,
+and the LoTW login and password. The text went to the service log, and for
+Telegram also to the Alerts page. Now it says only what went wrong. The first
+start removes the token from alerts already stored. Lines already in the
+service log stay there: if other people can read that log, set a new LoTW
+password and a new bot token after updating.
+
 **v2.27.1** (2026-12-25): **the Alerts page shows the date.** Its Time column
 had only the time, although the list can go back weeks. It now reads
 `20-12 1932Z` (day-month, UTC), with the year on hover. The country column
