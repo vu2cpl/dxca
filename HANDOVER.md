@@ -836,7 +836,7 @@ had asked for the Telegram part ("yes.fix it"); the other two are the same
 fault.
 
 Zip sha256 `39d980a5…dc3e`. **Deployed** from `46da225` the same morning,
-08:27–08:30 IST:
+08:29–08:30 IST:
 
 | Box | Before → after | Nodes Live | Backup / rollback |
 |---|---|---|---|
