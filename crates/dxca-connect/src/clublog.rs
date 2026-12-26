@@ -50,13 +50,14 @@ impl From<String> for ClubLogError {
     }
 }
 
-/// Classify a ureq failure, keeping 403 distinct from everything else.
+/// Classify a ureq failure, keeping 403 distinct from everything else. The
+/// text leaves the URL out: `cty.php` carries the API key in it.
 fn classify(what: &str, e: ureq::Error) -> ClubLogError {
     match e {
         ureq::Error::Status(403, _) => ClubLogError::Forbidden(format!(
             "{what}: ClubLog rejected the credentials (HTTP 403)"
         )),
-        other => ClubLogError::Other(format!("{what}: {other}")),
+        other => ClubLogError::Other(format!("{what}: {}", crate::http_error::describe(&other))),
     }
 }
 

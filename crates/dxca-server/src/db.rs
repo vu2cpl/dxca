@@ -1121,6 +1121,63 @@ fn migrate(conn: &Connection) -> DbResult<()> {
     Ok(())
 }
 
+/// `text` without any Telegram request URL, which has the bot token in it.
+///
+/// `telegram send: https://api.telegram.org/bot<token>/sendMessage: status
+/// code 400` becomes `telegram send: status code 400`, which is how
+/// [`dxca_connect::telegram`] words it now. A URL holds no space and no quote,
+/// so this is safe on the `channels` JSON as well as on plain text.
+fn without_bot_urls(text: &str) -> String {
+    const BOT_URL: &str = "https://api.telegram.org/bot";
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(at) = rest.find(BOT_URL) {
+        out.push_str(&rest[..at]);
+        let url = &rest[at..];
+        let end = url
+            .find(|c: char| c.is_whitespace() || c == '"')
+            .unwrap_or(url.len());
+        rest = url[end..].strip_prefix(' ').unwrap_or(&url[end..]);
+    }
+    out.push_str(rest);
+    out
+}
+
+/// Take the bot token out of alerts stored by a build older than this one,
+/// whose failed sends kept the whole request URL. Runs on every open, like
+/// [`migrate`]: with nothing to clean it is one query, and it also covers an
+/// install that was rolled back for a while.
+fn scrub_alert_errors(conn: &Connection) -> DbResult<()> {
+    let rows: Vec<(i64, String, String)> = conn
+        .prepare(
+            "SELECT id, error, channels FROM alerts_sent
+             WHERE instr(error, 'https://api.telegram.org/bot') > 0
+                OR instr(channels, 'https://api.telegram.org/bot') > 0",
+        )
+        .map_err(db_err)?
+        .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
+        .map_err(db_err)?
+        .collect::<Result<_, _>>()
+        .map_err(db_err)?;
+    if rows.is_empty() {
+        return Ok(());
+    }
+    let tx = conn.unchecked_transaction().map_err(db_err)?;
+    for (id, error, channels) in &rows {
+        tx.execute(
+            "UPDATE alerts_sent SET error = ?2, channels = ?3 WHERE id = ?1",
+            params![id, without_bot_urls(error), without_bot_urls(channels)],
+        )
+        .map_err(db_err)?;
+    }
+    tx.commit().map_err(db_err)?;
+    println!(
+        "dxca: removed the Telegram bot token from {} stored alerts",
+        rows.len()
+    );
+    Ok(())
+}
+
 impl Db {
     pub fn open(path: &Path) -> DbResult<Db> {
         if let Some(dir) = path.parent() {
@@ -1129,6 +1186,7 @@ impl Db {
         let conn = Connection::open(path).map_err(db_err)?;
         conn.execute_batch(SCHEMA).map_err(db_err)?;
         migrate(&conn)?;
+        scrub_alert_errors(&conn)?;
         conn.execute_batch("PRAGMA foreign_keys = ON;")
             .map_err(db_err)?;
         // Secrets at rest: owner-only, plan §5.
@@ -2597,6 +2655,95 @@ mod tests {
         drop(db);
         let db = Db::open(&path).expect("re-open must be a no-op");
         assert_eq!(db.sent_alerts(1, 10).unwrap().len(), 2);
+
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Builds before this one stored a failed send as ureq words it, bot
+    /// token included. Opening the database takes it out and leaves the
+    /// reason, the row and every other row as they were.
+    #[test]
+    fn opening_removes_the_bot_token_from_stored_alerts() {
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let dir = std::env::temp_dir().join(format!("dxca-scrub-{}-{nanos}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("dxca.db");
+
+        const URL: &str = "https://api.telegram.org/bot123456:SECRET-x_Y/sendMessage";
+        let timeout = "Network Error: timed out reading response";
+        let old = |error: String| {
+            let telegram = AlertChannel {
+                name: "telegram".into(),
+                target: String::new(),
+                ok: error.is_empty(),
+                error,
+            };
+            let radio = AlertChannel {
+                name: "tci".into(),
+                target: "192.0.2.5:50001".into(),
+                ok: false,
+                error: "not connected".into(),
+            };
+            let mut a = SentAlert {
+                time_unix: 0,
+                callsign: "3Y0J".into(),
+                frequency_hz: 14_074_000,
+                mode: "FT8".into(),
+                band: "20M".into(),
+                dxcc_name: "Bouvet".into(),
+                level: "newDXCC".into(),
+                source: "N2WQ-2".into(),
+                spotter: "VU2XYZ".into(),
+                snr_db: None,
+                offset_hz: None,
+                award_ref: String::new(),
+                delivered: true,
+                error: String::new(),
+                channels: vec![telegram, radio],
+            };
+            a.summarise();
+            a
+        };
+        let rows = [
+            old(format!(
+                "telegram send: {URL}: {timeout} (retried; first attempt: {URL}: Dns Failed)"
+            )),
+            old(format!("telegram send: {URL}: status code 400")),
+            old(String::new()),
+        ];
+        {
+            let db = Db::open(&path).unwrap();
+            let user = db.create_user("VU2CPL", "", "h", "admin").unwrap();
+            for (i, a) in rows.iter().enumerate() {
+                let mut a = a.clone();
+                a.time_unix = 100 - i as i64;
+                db.record_sent_alert(user, &a).unwrap();
+            }
+            let before = db.sent_alerts(user, 10).unwrap();
+            assert!(before[0].error.contains("SECRET"), "the fixture is real");
+        }
+
+        let db = Db::open(&path).unwrap();
+        let after = db.sent_alerts(1, 10).unwrap();
+        assert_eq!(after.len(), 3, "no row is lost");
+        assert_eq!(
+            after[0].channels[0].error,
+            format!("telegram send: {timeout} (retried; first attempt: Dns Failed)")
+        );
+        assert_eq!(
+            after[1].error,
+            "telegram: telegram send: status code 400; tci 192.0.2.5:50001: not connected"
+        );
+        for (a, was) in after.iter().zip(&rows) {
+            assert_eq!(a.channels.len(), 2, "the JSON still reads");
+            assert_eq!(a.channels[1], was.channels[1], "the radio is untouched");
+            assert_eq!(a.delivered, was.delivered);
+        }
+        assert_eq!(after[2].error, rows[2].error, "a clean row is untouched");
+        assert!(!format!("{after:?}").contains("SECRET"));
 
         let _ = std::fs::remove_dir_all(&dir);
     }

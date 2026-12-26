@@ -4,6 +4,8 @@
 
 use std::time::Duration;
 
+use crate::http_error::describe;
+
 #[derive(Debug, Clone)]
 pub struct Telegram {
     /// API base, overridable for tests. Default `https://api.telegram.org`.
@@ -37,6 +39,8 @@ impl Telegram {
     /// (bad token, unknown chat) returns at once: Telegram would only
     /// refuse it again. Callers run this on a blocking task, so the pause
     /// never stalls the pipeline.
+    ///
+    /// The error text never holds the URL, because the URL holds the token.
     //
     // clippy::result_large_err fires on `attempt`'s `Result<_, ureq::Error>`
     // (the Err variant is ~272 bytes). Not boxed on purpose: that Result never
@@ -62,12 +66,16 @@ impl Telegram {
         };
         match attempt() {
             Ok(_) => Ok(()),
-            Err(e @ ureq::Error::Status(..)) => Err(format!("telegram send: {e}")),
+            Err(e @ ureq::Error::Status(..)) => Err(format!("telegram send: {}", describe(&e))),
             Err(first) => {
                 std::thread::sleep(self.retry_delay);
-                attempt()
-                    .map(|_| ())
-                    .map_err(|e| format!("telegram send: {e} (retried; first attempt: {first})"))
+                attempt().map(|_| ()).map_err(|e| {
+                    format!(
+                        "telegram send: {} (retried; first attempt: {})",
+                        describe(&e),
+                        describe(&first)
+                    )
+                })
             }
         }
     }
@@ -165,5 +173,21 @@ mod tests {
         let err = t.send("tok", "chat", "hello").unwrap_err();
         assert!(err.contains("telegram send:"), "got: {err}");
         assert_eq!(hits.load(Ordering::SeqCst), 1, "a 4xx must not retry");
+    }
+
+    /// The token is in the request URL, and ureq puts the URL in its error
+    /// text. That text is stored with the alert and shown on the Alerts page.
+    #[test]
+    fn a_failure_never_names_the_bot_token() {
+        let bad = "HTTP/1.1 401 Unauthorized\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
+        for reply in [Some(bad), None] {
+            let (port, _) = spawn_stub(move |_| reply);
+            let mut t = super::Telegram::with_base(&format!("http://127.0.0.1:{port}"));
+            t.retry_delay = super::Duration::ZERO;
+            let err = t.send("123456:SECRET", "chat", "hello").unwrap_err();
+            assert!(!err.contains("SECRET"), "leaked: {err}");
+            assert!(!err.contains("/bot"), "leaked: {err}");
+            assert!(err.starts_with("telegram send: "), "got: {err}");
+        }
     }
 }

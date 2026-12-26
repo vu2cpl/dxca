@@ -22,6 +22,7 @@ pub mod clublog;
 pub mod dxcluster;
 pub mod fcc;
 pub mod flex;
+mod http_error;
 pub mod iota;
 pub mod lotw;
 pub mod lotwreport;

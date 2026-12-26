@@ -2,9 +2,10 @@
 *For continuation in a new Claude session*
 
 <details>
-<summary><b>Contents</b> — 126 sections. Jump; do not read straight through. Looking for one fact? grep the heading text rather than opening the file.</summary>
+<summary><b>Contents</b> — 127 sections. Jump; do not read straight through. Looking for one fact? grep the heading text rather than opening the file.</summary>
 
 - [What this is](#what-this-is)
+- [Session 2026-12-26 — error messages no longer hold passwords (unreleased)](#session-2026-12-26--error-messages-no-longer-hold-passwords-unreleased)
 - [Session 2026-12-25 (late night) — the Alerts page shows the date (v2.27.1)](#session-2026-12-25-late-night--the-alerts-page-shows-the-date-v2271)
 - [Session 2026-12-25 (night) — repeated spots and alerts share one row (v2.27.0)](#session-2026-12-25-night--repeated-spots-and-alerts-share-one-row-v2270)
 - [Session 2026-12-25 (later) — K1ABC/P4 is Aruba, slashed exceptions count (v2.26.3)](#session-2026-12-25-later--k1abcp4-is-aruba-slashed-exceptions-count-v2263)
@@ -133,7 +134,9 @@
 
 </details>
 
-**Created:** 2026-08-26 · **Last updated:** 2026-12-25 · **Status:**
+**Created:** 2026-08-26 · **Last updated:** 2026-12-26 · **Status:**
+**On `main`, not released: error messages no longer hold the Telegram token,
+the Club Log key or the LoTW password (see the 2026-12-26 session).** Released:
 **v2.27.1 — the Alerts page shows the date (`20-12 1932Z`). Released with the
 Windows zip 2026-12-25 and on .109, adersh, vu2oy and Windows `.170`; vu2wj
 did not answer and is still on v2.26.3 (see the 2026-12-25 late night
@@ -823,6 +826,46 @@ and the web GUI's design system from the same repo's
 2026-09-22**, having run on noderedpi4 (192.168.1.169) from the 2026-08-27
 cutover. noderedpi4's install is stopped and disabled, kept as the
 rollback. The 1.x macOS app is the retained fallback (maintenance mode).
+
+## Session 2026-12-26 — error messages no longer hold passwords (unreleased)
+
+**On `main`, not released and on no box yet.** Manoj asked for the Telegram
+part ("yes.fix it"); the other two are the same fault.
+
+**The fault.** `ureq::Error` prints the full request URL first, and three
+requests carry a secret in the URL. `format!("…: {e}")` therefore wrote it
+wherever the message went:
+
+| Request | Secret in the URL | Where a failure put it |
+|---|---|---|
+| Telegram `sendMessage` | bot token | alert history (`error`, `channels`), the *Failed* hover on Alerts, the Test button's answer, the service log |
+| Club Log `cty.php` | API key (the built-in one too) | service log, the answer to a manual refresh |
+| LoTW report | login **and password** | service log |
+
+The MQTT status topic never carried the error text, so nothing went out there.
+Found while reading a remote box's alert history: 59 of its 500 rows had the
+token, and one LoTW `503` had put the login and password in its journal.
+
+**The fix.**
+
+- `dxca-connect/src/http_error.rs`, `describe()`: the status code, or ureq's
+  kind plus its detail, never the URL. The detail is kept for DNS, connection,
+  network and redirect-count errors only; the other kinds can quote what the
+  server sent back. **Use it for any new request with a secret in its URL.**
+- `Db::open` takes the URL out of rows already stored (`scrub_alert_errors`),
+  on every start, and logs how many it cleaned. The rest of the text stays:
+  `telegram send: Network Error: timed out reading response`.
+
+**Checked.** The three leak tests failed on the old code first. The clean-up
+has its own test, and the same pattern (in Python) run read-only over the 59
+real rows left no token in any. `just
+gate` passes, 382 tests.
+
+**What the fix cannot reach.** Lines already in a service log stay until the
+log rotates, and `dxca.db.pre-v…` backups keep the old rows. The database
+itself still stores the token and passwords, as it must; it is `0600`.
+
+**Next:** release and deploy, on Manoj's word.
 
 ## Session 2026-12-25 (late night) — the Alerts page shows the date (v2.27.1)
 

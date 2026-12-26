@@ -46,7 +46,8 @@ pub fn download(base: &str, login: &str, password: &str) -> Result<String, Strin
         // VU2CPL 2026-09-01), which then merged nothing at all.
         .timeout(std::time::Duration::from_secs(1800))
         .call()
-        .map_err(|e| format!("LoTW report download: {e}"))?;
+        // Not `{e}`: that starts with the URL, login and password included.
+        .map_err(|e| format!("LoTW report download: {}", crate::http_error::describe(&e)))?;
     let mut out = String::new();
     resp.into_reader()
         .take(256 * 1024 * 1024)
