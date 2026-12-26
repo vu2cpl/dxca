@@ -136,8 +136,9 @@
 
 **Created:** 2026-08-26 · **Last updated:** 2026-12-26 · **Status:**
 **v2.27.2 — error messages no longer hold the Telegram token, the Club Log
-key or the LoTW password. Released with the Windows zip 2026-12-26 (see the
-2026-12-26 session).** Before that:
+key or the LoTW password. Released with the Windows zip 2026-12-26 and
+on .109, adersh, vu2oy and Windows `.170`; vu2wj did not answer and is still
+on v2.26.3 (see the 2026-12-26 session).** Before that:
 **v2.27.1 — the Alerts page shows the date (`20-12 1932Z`). Released with the
 Windows zip 2026-12-25 and on .109, adersh, vu2oy and Windows `.170`; vu2wj
 did not answer and is still on v2.26.3 (see the 2026-12-25 late night
@@ -833,6 +834,22 @@ rollback. The 1.x macOS app is the retained fallback (maintenance mode).
 **Released** as v2.27.2 on Manoj's "yes, release it and update all four". He
 had asked for the Telegram part ("yes.fix it"); the other two are the same
 fault.
+
+Zip sha256 `39d980a5…dc3e`. **Deployed** from `46da225` the same morning,
+08:27–08:30 IST:
+
+| Box | Before → after | Nodes Live | Backup / rollback |
+|---|---|---|---|
+| .109 container | 2.27.1 → **2.27.2** | 9/9 → 9/9 | `dxca.db.pre-v2.27.2` md5 `95532672…` equal, no WAL; image `dxca:2.27.1` kept |
+| vu2oy `192.168.220.254` | 2.27.1 → **2.27.2** | 4/4 → 4/4 | `dxca.db.pre-v2.27.2` md5 `e019d7e6…` equal, no WAL; `dxca.rollback-v2.27.1` |
+| adersh `.151` | 2.27.1 → **2.27.2** | 8/8 → 8/8 | `dxca.db.pre-v2.27.2` md5 `d9ed61de…` equal, no WAL; `dxca.rollback-v2.27.1` |
+| Windows `.170` | 2.27.1 → **2.27.2** | 2/2 → 2/2 | `C:\DXCA\dxca.exe.bak` |
+| vu2wj `.201` | still 2.26.3 | — | no answer, also after a fresh tunnel restart |
+
+Config md5 unchanged and no restarts on the three Linux boxes. vu2oy logged
+`removed the Telegram bot token from 59 stored alerts`; a count over the rows
+finds none left there, on adersh or on .109. vu2wj still has the fault: update
+it when it answers.
 
 **The fault.** `ureq::Error` prints the full request URL first, and three
 requests carry a secret in the URL. `format!("…: {e}")` therefore wrote it
